@@ -190,7 +190,7 @@
 .flyshard{position:absolute;z-index:12;width:16px;height:20px;background:var(--c);box-shadow:0 0 12px var(--c);clip-path:polygon(50% 0,100% 40%,70% 100%,0 70%);pointer-events:none;animation:fly .9s cubic-bezier(.5,0,.25,1) forwards}
 @keyframes fly{0%{transform:translate(-50%,-50%) scale(1.8)}75%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5) rotate(260deg);opacity:0}}
 
-/* реплики: стекло-осколок у говорящего, рассказ — строкой книги, мысли — пеплом с золотыми буквами */
+/* реплики: речь героев — огнём, рассказ — строкой книги, мысли — пеплом с золотыми буквами */
 .box{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:7;min-height:118px;color:#eef3f7;cursor:pointer;padding:26px 24px 22px;isolation:isolate;backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);transition:opacity .25s,transform .25s}
 .box.s-left{left:8px;right:34px}
 .box.s-right{left:34px;right:8px}
@@ -204,6 +204,14 @@
 .box.narr{left:0;right:0;bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none;clip-path:none;padding:40px 26px calc(30px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(4,7,11,0),rgba(4,7,11,.82) 34%,rgba(4,7,11,.92))}
 .box.narr::before{content:"";position:absolute;left:26px;right:26px;top:22px;height:10px;opacity:.8;background:no-repeat left center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 10' preserveAspectRatio='none'%3E%3Cpolyline points='0,6 38,3 61,7 104,2 140,6 171,4 205,8 246,3 280,6 320,2' fill='none' stroke='%23e9c27a' stroke-width='1.2'/%3E%3C/svg%3E")}
 .box.narr .txt{font-family:var(--display);font-size:18px;line-height:1.55;color:#f1ece4;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+/* речь героев: огонь без краёв — тлеет снизу, искры летят вверх, буквы чуть светятся */
+.box.speak{backdrop-filter:none;-webkit-backdrop-filter:none}
+.box.speak .box-bg{position:absolute;inset:-18px -14px -20px;z-index:-1;pointer-events:none;opacity:.78;background:radial-gradient(115% 90% at 50% 118%,rgba(255,128,44,.78),rgba(224,72,24,.36) 44%,rgba(120,30,10,0) 74%),radial-gradient(80% 70% at 45% 50%,rgba(16,8,6,.55),rgba(16,8,6,0) 75%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='e'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .62 0 0 0 0 .25 0 0 0 4.4 -2.95'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .38 0 0 0 0 .12 0 0 0 1.8 -.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.45'/%3E%3Crect width='100%25' height='100%25' filter='url(%23e)'/%3E%3C/svg%3E"),linear-gradient(180deg,#1d0f0b,#2b130c 60%,#3a170b);-webkit-mask-image:linear-gradient(90deg,transparent,#000 38px,#000 calc(100% - 38px),transparent),linear-gradient(180deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 38px,#000 calc(100% - 38px),transparent),linear-gradient(180deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-composite:intersect}
+.box.speak .box-bg::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,214,140,.95) 0 .9px,transparent 1.8px),radial-gradient(circle,rgba(255,140,60,.9) 0 1.1px,transparent 2px),radial-gradient(circle,rgba(255,96,40,.7) 0 1.3px,transparent 2.3px);background-size:53px 61px,79px 89px,37px 113px;background-position:11px 7px,40px 30px,23px 51px;-webkit-mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.1));mask-image:linear-gradient(0deg,#000,rgba(0,0,0,.1));animation:sparks 6s linear infinite}
+@keyframes sparks{to{background-position:-31px -122px,8px -148px,-14px -175px}}
+.box.speak .txt{color:#fff1de;text-shadow:0 0 5px rgba(255,170,90,.75),0 0 14px rgba(255,98,34,.45),0 1px 2px rgba(0,0,0,.85);animation:glow 3.4s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 7px rgba(255,188,110,.9),0 0 18px rgba(255,110,40,.55),0 1px 2px rgba(0,0,0,.85)}}
+.box.speak .who{text-shadow:0 0 8px rgba(255,120,50,.5)}
 .box.think{backdrop-filter:none;-webkit-backdrop-filter:none}
 /* пепел без краёв: фон шире окна и тает по краям в картинку, текст не задевает */
 .box.think .box-bg{position:absolute;inset:-18px -14px -20px;z-index:-1;pointer-events:none;opacity:.6;background:radial-gradient(130% 100% at 12% 0%,rgba(233,194,122,.13),rgba(233,194,122,0) 55%),radial-gradient(90% 80% at 40% 55%,rgba(16,14,13,.55),rgba(16,14,13,0) 75%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .6 0 0 0 0 .57 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .84 0 0 0 0 .8 0 0 0 4.2 -2.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)' opacity='.32'/%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),linear-gradient(165deg,#2c2926,#1b1918 58%,#24201e);-webkit-mask-image:linear-gradient(90deg,transparent,#000 38px,#000 calc(100% - 38px),transparent),linear-gradient(180deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 38px,#000 calc(100% - 38px),transparent),linear-gradient(180deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-composite:intersect}
@@ -282,7 +290,7 @@
 .next-ch .cd{font:400 26px var(--display);color:var(--gold2);font-variant-numeric:tabular-nums}
 .endscr .btns .btn{flex:1 1 100%}
 
-@media (prefers-reduced-motion:reduce){.box.think .box-bg::after{animation:none}.spr,.opt,.box,.bg,.titlecard,.tc-num,.flyshard,.crack{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.box.think .box-bg::after,.box.speak .box-bg::after,.box.speak .txt{animation:none}.spr,.opt,.box,.bg,.titlecard,.tc-num,.flyshard,.crack{transition:none;animation:none}}
 </style>
 <script src="../assets/account.js?v=20261012g"></script>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -838,7 +846,7 @@ function say(kind, text, speaker) {
     const p = G.people[speaker] || { name: speaker };
     name = (S.names && S.names[speaker]) || p.name; color = NAMEC[speaker] || '#d7e1ea';
     side = speaker === playerId ? 'left' : 'right'; layout(speaker);
-    shape = SHAPES[(S.i + speaker.length) % SHAPES.length]; look = { stroke: 'rgba(214,228,240,.5)' };
+    box.classList.add('speak');   // огонь без рамки, края тают в картинку (см. .box.speak .box-bg)
   }
   box.classList.add('s-' + side);
   box.style.setProperty('--c', color);
