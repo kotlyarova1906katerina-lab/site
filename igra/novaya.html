@@ -353,8 +353,8 @@
 </div></section>
 
 <section id="wardrobe"><div class="wrap">
-  <div class="sec-head"><div class="eyebrow">Гардероб</div><h2>Переодень героев</h2>
-    <p class="muted" style="margin:0">Выбранный наряд герой носит во всех главах.</p></div>
+  <div class="sec-head"><div class="eyebrow">Гардероб</div><h2>Наряды по главам</h2>
+    <p class="muted" style="margin:0">Наряды героев по главам книги.</p></div>
   <div class="tabs" id="wTabs" role="tablist"></div>
   <div class="ward">
     <div class="ward-stage"><img id="wImg" alt=""></div>
@@ -527,7 +527,29 @@ $('wordIn').addEventListener('keydown', e => { if (e.key === 'Enter') tryWord();
 let D = store.get(DKEY, null) || { owned: {}, wear: {} };
 const saveD = () => store.set(DKEY, D);
 const wearOf = id => D.wear[id] || 'base';
+/* ---------- новые картинки героев (img/v2, Nano Banana 3) ----------
+   Наряд берётся по главе, как в книге. Эмоция — если она уже нарисована, иначе обычное лицо.
+   Герои без новых картинок остаются со старыми. */
+const V2 = {
+  anya:  { pos: { w: 104, lift: 0 }, emo: {},
+           ch: { 1: 'anya_gl1', 2: 'anya_gl2', 3: 'anya_gl2', 4: 'anya_gl4', 5: 'anya_gl5', 6: 'anya_gl6', 7: 'anya_gl7', 8: 'anya_gl1', 9: 'anya_gl1', 10: 'anya_gl10_vypusk' } },
+  artur: { pos: { w: 112, lift: 0 }, emo: {},
+           ch: { 1: 'artur_gl1', 2: 'artur_gl2', 3: 'artur_gl2', 4: 'artur_gl4', 5: 'artur_gl5', 6: 'artur_gl6', 7: 'artur_gl7', 8: 'artur_gl8', 9: 'artur_gl1', 10: 'artur_gl10' } },
+  anton: { pos: { w: 112, lift: 0 }, base: 'anton', emo: {} },
+  lika:  { pos: { w: 106, lift: 0 }, base: 'lika',  emo: { smile: 'smile', smirk: 'smile', shy: 'shy', sad: 'sad' } },
+  sveta: { pos: { w: 100, lift: 0 }, base: 'sveta', emo: { smile: 'smile', shy: 'shy', sad: 'sad', surprised: 'surprised', angry: 'angry' } }
+};
+Object.entries(V2).forEach(([id, v]) => { const p = G.people[id]; if (p) { p.pos = v.pos; p.emotions = Object.keys(v.emo); } });
+const V2NAMES = { 1: 'Голубой свитер', 2: 'Джинсовка', 4: 'Серое платье', 5: 'Пуховик и чёрное платье', 6: 'Спортивный костюм', 7: 'Тренч', 8: 'Бордовый свитер', 10: 'Выпускной' };
+const V2NAMES_A = { 1: 'Косуха и худи', 2: 'Куртка-шерпа', 4: 'Дома, болеет', 5: 'Чёрное худи', 6: 'Спортивный костюм', 7: 'Худи и щенок', 8: 'Бордовый свитер', 10: 'Выпускной' };
+function v2Src(id, emo, ch) {
+  const v = V2[id]; if (!v) return '';
+  const name = v.ch ? (v.ch[ch || (S && S.ch) || 1] || v.ch[1]) : v.base;
+  const e = emo && v.emo[emo];
+  return `img/v2/${name}${e ? '-' + e : ''}.webp`;
+}
 function sprSrc(id, emo) {
+  const nv = v2Src(id, emo); if (nv) return nv;
   const p = G.people[id]; if (!p || !p.img) return '';
   const o = wearOf(id), of = (p.outfits || []).find(x => x.id === o);
   const e = emo && !(of && of.emo === false) && (p.emotions || []).includes(emo) ? '-' + emo : '';
@@ -536,6 +558,23 @@ function sprSrc(id, emo) {
 const wardHeroes = Object.keys(G.people).filter(id => (G.people[id].outfits || []).length > 1 && G.people[id].img);
 let wHero = wardHeroes[0], wSel = null;
 function renderWardrobe() {
+  if (V2[wHero] && V2[wHero].ch) return renderWardrobeV2();
+  return renderWardrobeOld();
+}
+function renderWardrobeV2() {
+  const heroes = ['anya', 'artur'];
+  if (!heroes.includes(wHero)) wHero = 'anya';
+  $('wTabs').innerHTML = heroes.map(id => `<button class="tab" role="tab" data-h="${id}" aria-selected="${id === wHero}">${G.people[id].name}</button>`).join('');
+  $('wTabs').querySelectorAll('.tab').forEach(t => t.onclick = () => { wHero = t.dataset.h; wSel = null; renderWardrobe(); });
+  const names = wHero === 'anya' ? V2NAMES : V2NAMES_A, chs = Object.keys(names).map(Number);
+  if (!chs.includes(+wSel)) wSel = chs[0];
+  $('wList').innerHTML = chs.map(n => `<button class="of" data-o="${n}" aria-pressed="${n === +wSel}"><span class="th"><img src="${v2Src(wHero, null, n)}" alt="" loading="lazy"></span><span class="nm">${names[n]}</span><span class="pr own">глава ${n}</span></button>`).join('');
+  $('wList').querySelectorAll('.of').forEach(b => b.onclick = () => { wSel = b.dataset.o; renderWardrobe(); });
+  $('wImg').src = v2Src(wHero, null, +wSel);
+  const btn = $('wBtn'); btn.disabled = true; btn.textContent = 'Наряд по книге';
+  $('wNote').className = 'note'; $('wNote').textContent = 'В каждой главе герои одеты как в книге. Скоро здесь появятся образы из сериала — их можно будет надеть по своему желанию.';
+}
+function renderWardrobeOld() {
   $('wTabs').innerHTML = wardHeroes.map(id => `<button class="tab" role="tab" data-h="${id}" aria-selected="${id === wHero}">${G.people[id].name}</button>`).join('');
   $('wTabs').querySelectorAll('.tab').forEach(t => t.onclick = () => { wHero = t.dataset.h; wSel = null; renderWardrobe(); });
   const p = G.people[wHero], own = D.owned[wHero] || ['base'];
