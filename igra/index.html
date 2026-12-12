@@ -356,18 +356,7 @@
       <button class="btn btn-gold" id="dailyBtn">Забрать</button>
       <div class="note" id="dailyNote"></div>
     </div>
-    <div class="gcard">
-      <h3>Кодовое слово</h3>
-      <p>Кодовые слова появляются в постах сообщества ВКонтакте и канала в MAX. Найди слово и введи его здесь.</p>
-      <div class="row2"><input id="wordIn" placeholder="Кодовое слово" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-gold" id="wordBtn">Ввести</button></div>
-      <div class="note" id="wordNote"></div>
-      <div class="btns"><a class="btn btn-ghost" href="https://vk.ru/katerina_kotlyarova" target="_blank" rel="noopener">ВКонтакте</a><a class="btn btn-ghost" href="https://web.max.ru/-76877916155998" target="_blank" rel="noopener">MAX</a></div>
-    </div>
-    <div class="gcard">
-      <h3>Подарок из Telegram</h3>
-      <p>В Telegram-канале лежит код на 30 <i class="gi" aria-hidden="true"></i>. Там же первой приходит новость о новой главе.</p>
-      <div class="btns"><a class="btn btn-ghost" id="tgBtn" target="_blank" rel="noopener">Открыть канал</a></div>
-    </div>
+    <!-- 12.12: кодовое слово и подарок из Telegram пока убраны (код tryWord и G.codes оставлены, чтобы вернуть) -->
   </div>
 </div></section>
 
@@ -429,7 +418,7 @@ const track = function () {};   // превью: действия в стати�
 const KEY = 'oskolki-game2', EKEY = 'oskolki-endings2', WKEY = 'oskolki-wallet', DKEY = 'oskolki-wardrobe2';
 ['oskolki-game', 'oskolki-endings', 'oskolki-wardrobe', 'oskolki-shards', 'oskolki-scenes', 'oskolki-route'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
 const tg = (window.SITE && SITE.telegram) || '#';
-$('tgBtn').href = tg;
+
 
 /* ---------- хранилище (в приватном режиме может не работать) ---------- */
 const store = {
@@ -541,8 +530,7 @@ async function tryWord() {
   W.codes.push(h); addGems(c.gems, c.label, $('wordBtn'));
   note.className = 'note ok'; note.innerHTML = `+${c.gems} ${GEM} — ${c.label}!`; $('wordIn').value = '';
 }
-$('wordBtn').onclick = tryWord;
-$('wordIn').addEventListener('keydown', e => { if (e.key === 'Enter') tryWord(); });
+if ($('wordBtn')) { $('wordBtn').onclick = tryWord; $('wordIn').addEventListener('keydown', e => { if (e.key === 'Enter') tryWord(); }); }
 
 /* ---------- гардероб и картинки героев ---------- */
 let D = store.get(DKEY, null) || { owned: {}, wear: {} };
@@ -648,7 +636,7 @@ function renderWardrobeOld() {
   btn.innerHTML = on ? 'Уже надето' : has ? 'Надеть' : `Купить за ${o.price} ${GEM}`;
   btn.onclick = () => {
     if (!has) {
-      if (W.gems < o.price) { $('wNote').className = 'note bad'; $('wNote').innerHTML = `Не хватает ${o.price - W.gems} ${GEM}. Забери ежедневную награду или введи кодовое слово.`; return; }
+      if (W.gems < o.price) { $('wNote').className = 'note bad'; $('wNote').innerHTML = `Не хватает ${o.price - W.gems} ${GEM}. Забери ежедневную награду.`; return; }
       W.gems -= o.price; saveW(); showGems(true); ashFly(gemChip(), btn, 18);
       D.owned[wHero] = [...new Set([...own, o.id])];
     }
@@ -977,14 +965,14 @@ function buyChoice(o, key, cost, btn) {
       if (ashFly($('hudGems'), btn, 20)) { [...choices.children].forEach(c => c.style.pointerEvents = 'none'); setTimeout(() => pick(o, btn), 650); } else pick(o, btn); };
   } else {
     sheet(`<h3>Не хватает пепла</h3><p>Этот выбор стоит ${cost} ${GEM}, а у тебя ${W.gems} ${GEM}.</p>
-      <p>Забери ежедневную награду или введи кодовое слово из постов ВКонтакте и MAX.</p>
+      <p>Забери ежедневную награду: она растёт каждый день подряд.</p>
       <button class="btn btn-gold" id="mYes">Где взять пепел</button><button class="btn btn-ghost" id="mNo">Выбрать другой вариант</button>`);
     $('mYes').onclick = () => { closeSheet(); exitGame(); setTimeout(() => $('gems').scrollIntoView({ behavior: 'smooth' }), 50); };
   }
   $('mNo').onclick = closeSheet;
 }
 $('hudGems').onclick = () => {
-  sheet(`<h3>${GEM} ${W.gems}</h3><p>Пепел собирается обратно в сердце и открывает особые выборы и наряды. Собирай его каждый день и за кодовые слова из постов ВКонтакте и MAX.</p>
+  sheet(`<h3>${GEM} ${W.gems}</h3><p>Пепел собирается обратно в сердце и открывает особые выборы и наряды. Собирай его каждый день: награда растёт с каждым днём подряд.</p>
     <button class="btn btn-gold" id="mYes">Получить пепел</button><button class="btn btn-ghost" id="mNo">Продолжить игру</button>`);
   $('mYes').onclick = () => { closeSheet(); exitGame(); setTimeout(() => $('gems').scrollIntoView({ behavior: 'smooth' }), 50); };
   $('mNo').onclick = closeSheet;
