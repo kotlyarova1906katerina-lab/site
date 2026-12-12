@@ -532,7 +532,7 @@ const wearOf = id => D.wear[id] || 'base';
    Герои без новых картинок остаются со старыми. */
 const V2 = {
   anya:  { pos: { w: 104, lift: 0 }, emo: {},
-           ch: { 1: 'anya_gl1', 2: 'anya_gl2', 3: 'anya_gl2', 4: 'anya_gl4', 5: 'anya_gl5', 6: 'anya_gl6', 7: 'anya_gl7', 8: 'anya_gl1', 9: 'anya_gl1', 10: 'anya_gl10_vypusk' } },
+           ch: { 1: 'anya_gl1', 2: 'anya_gl2', 3: 'anya_gl2', 4: 'anya_gl4', 5: 'anya_gl5', 6: 'anya_gl6', 7: 'anya_gl7', 8: 'anya_gl8', 9: 'anya_gl1', 10: 'anya_gl10_vypusk' } },
   artur: { pos: { w: 112, lift: 0 }, emo: {},
            ch: { 1: 'artur_gl1', 2: 'artur_gl2', 3: 'artur_gl2', 4: 'artur_gl4', 5: 'artur_gl5', 6: 'artur_gl6', 7: 'artur_gl7', 8: 'artur_gl8', 9: 'artur_gl1', 10: 'artur_gl10' } },
   anton: { pos: { w: 112, lift: 0 }, base: 'anton', emo: {} },
@@ -540,8 +540,19 @@ const V2 = {
   sveta: { pos: { w: 100, lift: 0 }, base: 'sveta', emo: { smile: 'smile', shy: 'shy', sad: 'sad', surprised: 'surprised', angry: 'angry' } }
 };
 Object.entries(V2).forEach(([id, v]) => { const p = G.people[id]; if (p) { p.pos = v.pos; p.emotions = Object.keys(v.emo); } });
-const V2NAMES = { 1: 'Голубой свитер', 2: 'Джинсовка', 4: 'Серое платье', 5: 'Пуховик и чёрное платье', 6: 'Спортивный костюм', 7: 'Тренч', 8: 'Бордовый свитер', 10: 'Выпускной' };
-const V2NAMES_A = { 1: 'Косуха и худи', 2: 'Куртка-шерпа', 4: 'Дома, болеет', 5: 'Чёрное худи', 6: 'Спортивный костюм', 7: 'Худи и щенок', 8: 'Бордовый свитер', 10: 'Выпускной' };
+// гардероб превью: все новые образы по главам, с вариантами внутри глав (шапки, пуховик, последний звонок)
+const V2LIST = {
+  anya: [['anya_gl1', 'Голубой свитер', 'глава 1'], ['anya_gl2', 'Джинсовка', 'глава 2'], ['anya_gl2_hatartur', 'В шапке Артура', 'глава 2'],
+         ['anya_gl2_hatown', 'В своей шапке', 'глава 2'], ['anya_gl4', 'Серое платье', 'глава 4'], ['anya_gl5', 'Пуховик и платье', 'глава 5'],
+         ['anya_gl6', 'Спортивный костюм', 'глава 6'], ['anya_gl6_puh', 'Костюм и пуховик', 'глава 6'], ['anya_gl7', 'Тренч', 'глава 7'],
+         ['anya_gl8', 'Бордовый свитер', 'глава 8'], ['anya_gl10_zvonok', 'Последний звонок', 'глава 10'], ['anya_gl10_vypusk', 'Выпускной', 'глава 10']],
+  artur: [['artur_gl1', 'Косуха и худи', 'глава 1'], ['artur_gl2', 'Куртка-шерпа', 'глава 2'], ['artur_gl2_hat', 'Шерпа и шапка', 'глава 2'],
+          ['artur_gl4', 'Дома, болеет', 'глава 4'], ['artur_gl5', 'Чёрное худи', 'глава 5'], ['artur_gl6', 'Спортивный костюм', 'глава 6'],
+          ['artur_gl6_puh', 'Костюм и пуховик', 'глава 6'], ['artur_gl7', 'Худи и щенок', 'глава 7'], ['artur_gl8', 'Бордовый свитер', 'глава 8'],
+          ['artur_gl10', 'Выпускной', 'глава 10']],
+  dersk: [['anya_d1', 'Косуха', 'глава 1'], ['anya_d3', 'Водолазка и клетка', 'глава 3'], ['anya_d4', 'Худи и щенок', 'глава 4'], ['anya_d5', 'Красный диплом', 'глава 5']]
+};
+const V2TABS = { anya: 'Аня', artur: 'Артур', dersk: 'Дерзкая Аня' };
 function v2Src(id, emo, ch) {
   const v = V2[id]; if (!v) return '';
   const name = v.ch ? (v.ch[ch || (S && S.ch) || 1] || v.ch[1]) : v.base;
@@ -558,21 +569,20 @@ function sprSrc(id, emo) {
 const wardHeroes = Object.keys(G.people).filter(id => (G.people[id].outfits || []).length > 1 && G.people[id].img);
 let wHero = wardHeroes[0], wSel = null;
 function renderWardrobe() {
-  if (V2[wHero] && V2[wHero].ch) return renderWardrobeV2();
+  if (V2LIST[wHero] || wHero === 'anya') return renderWardrobeV2();
   return renderWardrobeOld();
 }
 function renderWardrobeV2() {
-  const heroes = ['anya', 'artur'];
-  if (!heroes.includes(wHero)) wHero = 'anya';
-  $('wTabs').innerHTML = heroes.map(id => `<button class="tab" role="tab" data-h="${id}" aria-selected="${id === wHero}">${G.people[id].name}</button>`).join('');
+  if (!V2LIST[wHero]) wHero = 'anya';
+  $('wTabs').innerHTML = Object.keys(V2LIST).map(id => `<button class="tab" role="tab" data-h="${id}" aria-selected="${id === wHero}">${V2TABS[id]}</button>`).join('');
   $('wTabs').querySelectorAll('.tab').forEach(t => t.onclick = () => { wHero = t.dataset.h; wSel = null; renderWardrobe(); });
-  const names = wHero === 'anya' ? V2NAMES : V2NAMES_A, chs = Object.keys(names).map(Number);
-  if (!chs.includes(+wSel)) wSel = chs[0];
-  $('wList').innerHTML = chs.map(n => `<button class="of" data-o="${n}" aria-pressed="${n === +wSel}"><span class="th"><img src="${v2Src(wHero, null, n)}" alt="" loading="lazy"></span><span class="nm">${names[n]}</span><span class="pr own">глава ${n}</span></button>`).join('');
+  const list = V2LIST[wHero];
+  if (!list.find(x => x[0] === wSel)) wSel = list[0][0];
+  $('wList').innerHTML = list.map(([f, nm, lb]) => `<button class="of" data-o="${f}" aria-pressed="${f === wSel}"><span class="th"><img src="img/v2/${f}.webp" alt="" loading="lazy"></span><span class="nm">${nm}</span><span class="pr own">${lb}</span></button>`).join('');
   $('wList').querySelectorAll('.of').forEach(b => b.onclick = () => { wSel = b.dataset.o; renderWardrobe(); });
-  $('wImg').src = v2Src(wHero, null, +wSel);
+  $('wImg').src = `img/v2/${wSel}.webp`;
   const btn = $('wBtn'); btn.disabled = true; btn.textContent = 'Наряд по книге';
-  $('wNote').className = 'note'; $('wNote').textContent = 'В каждой главе герои одеты как в книге. Скоро здесь появятся образы из сериала — их можно будет надеть по своему желанию.';
+  $('wNote').className = 'note'; $('wNote').textContent = wHero === 'dersk' ? 'Образы пути «Дерзкая»: смелый макияж, свои наряды.' : 'В каждой главе герои одеты как в книге. Скоро здесь появятся образы из сериала — их можно будет надеть по своему желанию.';
 }
 function renderWardrobeOld() {
   $('wTabs').innerHTML = wardHeroes.map(id => `<button class="tab" role="tab" data-h="${id}" aria-selected="${id === wHero}">${G.people[id].name}</button>`).join('');
