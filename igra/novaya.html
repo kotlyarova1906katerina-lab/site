@@ -130,7 +130,7 @@
 .note.ok{color:#a6e3c8}.note.bad{color:#f08a7a}
 .btn:disabled{opacity:.5;cursor:default}
 .ward{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:20px;align-items:start}
-.ward-stage{position:relative;aspect-ratio:3/4;overflow:hidden;background:url(img/bg_class.webp) center/cover;clip-path:polygon(5% 0,100% 3%,97% 100%,0 97%)}
+.ward-stage{position:relative;aspect-ratio:3/4;overflow:hidden;background:url(img/v2/bg_class.webp) center/cover;clip-path:polygon(5% 0,100% 3%,97% 100%,0 97%)}
 .ward-stage img{position:absolute;bottom:0;left:50%;width:92%;transform:translateX(-50%)}
 .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .tab{appearance:none;border:1px solid var(--line);background:transparent;color:var(--mist);font:600 14px var(--body);padding:8px 14px;cursor:pointer;border-radius:3px 12px 3px 12px}
@@ -560,6 +560,10 @@ const V2 = {
   sveta: { pos: { w: 100, lift: 0 }, base: 'sveta', emo: { smile: 'smile', shy: 'shy', sad: 'sad', surprised: 'surprised', angry: 'angry' } }
 };
 Object.entries(V2).forEach(([id, v]) => { const p = G.people[id]; if (p) { p.pos = v.pos; p.emotions = Object.keys(v.emo); } });
+// новые фоны (весна, Nano Banana 3): заменяют старые и запасные
+const V2BG = { class: 'bg_class', corridor: 'bg_corridor', yard: 'bg_yard', alley: 'bg_alley', room: 'bg_room', stairs: 'bg_stairs', street: 'bg_street',
+               bus: 'bg_bus', toilet: 'bg_toilet', arturRoom: 'bg_artur_room', kitchen: 'bg_kitchen', cinema: 'bg_cinema', evening: 'bg_evening' };
+Object.entries(V2BG).forEach(([k, f]) => { G.backgrounds[k] = `img/v2/${f}.webp`; });
 // гардероб превью: все новые образы по главам, с вариантами внутри глав (шапки, пуховик, последний звонок)
 const V2LIST = {
   anya: [['anya_gl1', 'Голубой свитер', 'глава 1'], ['anya_gl2', 'Джинсовка', 'глава 2'], ['anya_gl2_hatartur', 'В шапке Артура', 'глава 2'],
