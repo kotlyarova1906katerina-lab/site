@@ -831,7 +831,7 @@ function say(kind, text, speaker) {
   if (kind === 'n') { box.classList.add('narr'); side = 'mid'; layout('narr'); }
   else if (kind === 't') {
     box.classList.add('think'); side = 'left'; name = 'мысли'; color = '#e9c27a'; layout('think');
-    shape = SHAPES[(S.i + 1) % SHAPES.length]; look = { fill: 'rgba(14,12,11,.16)', stroke: 'rgba(233,194,122,.62)' };
+    shape = SHAPES[(S.i + 1) % SHAPES.length]; look = { fill: 'rgba(14,12,11,.16)', stroke: 'rgba(0,0,0,0)' };   // без рамки
   } else {
     const p = G.people[speaker] || { name: speaker };
     name = (S.names && S.names[speaker]) || p.name; color = NAMEC[speaker] || '#d7e1ea';
