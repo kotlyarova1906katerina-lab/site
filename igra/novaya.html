@@ -565,7 +565,7 @@ const V2BG = { class: 'bg_class', corridor: 'bg_corridor', yard: 'bg_yard', alle
                bus: 'bg_bus', toilet: 'bg_toilet', arturRoom: 'bg_artur_room', kitchen: 'bg_kitchen', cinema: 'bg_cinema', evening: 'bg_evening' };
 Object.entries(V2BG).forEach(([k, f]) => { G.backgrounds[k] = `img/v2/${f}.webp`; });
 // новые сцены на весь экран (img/v2/cg_*.webp): включаются, как только картинка готова
-const V2CG = ['chin', 'locker', 'alley', 'mine', 'door', 'bus', 'sick'];
+const V2CG = ['chin', 'locker', 'alley', 'mine', 'wall', 'door', 'bus', 'brake', 'fingers', 'hug', 'heart', 'support', 'sick', 'pinky', 'window', 'road'];
 V2CG.forEach(k => { const c = (G.cgs || {})[k]; if (c) { c.src = `img/v2/cg_${k}.webp`; c.ready = true; } });
 // гардероб превью: все новые образы по главам, с вариантами внутри глав (шапки, пуховик, последний звонок)
 const V2LIST = {
