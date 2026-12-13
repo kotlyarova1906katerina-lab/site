@@ -14,9 +14,9 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icon-180.png">
-<title>Тёплая осень — игра-слияние по «Осколкам первой любви»</title>
-<meta name="description" content="Игра-слияние по «Осколкам первой любви»: соединяй одинаковые вещи, собирай чай, какао, бантики, шапку и куртку Артура, выполняй заказы героев и открывай главы истории.">
-<meta property="og:title" content="Тёплая осень — игра-слияние по «Осколкам первой любви»">
+<title>Уютная зима — игра-слияние по «Осколкам первой любви»</title>
+<meta name="description" content="Игра-слияние по «Осколкам первой любви»: соединяй одинаковые вещи, собирай чай, какао, бантики, шапку и куртку Артура, выполняй заказы героев и открывай зимние главы истории.">
+<meta property="og:title" content="Уютная зима — игра-слияние по «Осколкам первой любви»">
 
 <link rel="stylesheet" href="../assets/style.css?v=20261213g">
 <style>
@@ -24,6 +24,8 @@
 body{background:var(--night)}
 .mg-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .mg-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(12px) brightness(.42);transform:scale(1.1)}
+/* снег за полем: тот же слой, что фон, но поверх картинки */
+.mg-snow{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
 .mg{max-width:560px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:12px}
 .mg-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mg-title{font:400 clamp(22px,4.5vw,30px) var(--display)}
@@ -127,11 +129,12 @@ body{background:var(--night)}
   <a class="brand" href="../"><small>Сайт автора</small> Екатерины Котляровой</a>
   <nav class="nav"><a href="../"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span class="lbl">Главная</span></a><a href="../knigi/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span class="lbl">Книги</span></a><a href="../serial/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg><span class="lbl">Сериал</span></a><a href="../testy/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.3 1.3L7 5.5M3.5 12l1.3 1.3L7 11M3.5 17.5l1.3 1.3L7 16.5"/></svg><span class="lbl">Тесты</span></a><a href="../igry/" aria-current="page"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.8" cy="13.8" r="1" fill="currentColor"/></svg><span class="lbl">Игры</span></a></nav>
 </div></header>
-<div class="mg-bg"><img src="../pary/img/tea.webp" alt=""></div>
+<div class="mg-bg"><img src="img/zima/tea.webp" alt=""></div>
+<canvas class="mg-snow" id="snow" aria-hidden="true"></canvas>
 
 <main class="mg">
   <div class="mg-top">
-    <h1 class="mg-title"><small>Игра-слияние</small>Тёплая осень</h1>
+    <h1 class="mg-title"><small>Игра-слияние</small>Уютная зима</h1>
     <span id="gems"></span>
   </div>
   <div class="mg-hud">
@@ -170,24 +173,35 @@ body{background:var(--night)}
     lika:  { name: "Лика",  likes: ["bow", "cocoa", "jacket"] },
     basya: { name: "Бася",  likes: ["dog", "dog", "hat"] }
   };
-  /* главы: сколько всего звёзд нужно и какая карточка-сцена открывается (из «Найди пару») */
+  /* главы: сколько всего звёзд нужно и какая зимняя сцена открывается (картинки в sliyanie/img/zima/) */
   const NEED = [6, 16, 30, 48, 70, 96, 126, 160, 198, 240, 286, 336];
-  const CARD = id => PAIR_CARDS.find(c => c.id === id);
-  const ORDER_OF_SCENES = ["tea", "anya", "artur", "basya", "hat", "anton", "lika", "sveta", "rescue", "bear", "cake", "wheel"];
-  const CHAPTERS = ORDER_OF_SCENES.map(CARD).filter(Boolean).slice(0, NEED.length);
+  const CHAPTERS = [
+    { title: "Зимний чай у окна",          src: "img/zima/tea.webp" },
+    { title: "Аня у заснеженного колеса",  src: "img/zima/anya.webp" },
+    { title: "Прогулка Светы и Ани",       src: "img/zima/sveta-anya.webp" },
+    { title: "Рука в руке",                src: "img/zima/ruki.webp" },
+    { title: "Бася в снегу",               src: "img/zima/basya.webp" },
+    { title: "Лика на коньках",            src: "img/zima/lika.webp" },
+    { title: "Антон и снеговик",           src: "img/zima/anton.webp" },
+    { title: "Артур в подъезде",           src: "img/zima/artur.webp" },
+    { title: "Снежный барс из тира",       src: "img/zima/bars.webp" },
+    { title: "Торт для Артура",            src: "img/zima/cake.webp" },
+    { title: "Аня в шапке Артура",         src: "img/zima/hat.webp" },
+    { title: "На колесе обозрения",        src: "img/zima/wheel.webp" }
+  ].slice(0, NEED.length);
   /* к каждой главе — фраза о любви и поддержке из первой части книги, в том же порядке, что и сцены */
   const QUOTES_UP = [
     ["Артур", "Тихо. Тихо, Анют! Всё хорошо. Слышишь? Я рядом. Ты в безопасности."],
     ["Антон", "Когда у вас будут дети, вы обязательно должны им рассказать, что влюбились друг в друга лишь благодаря дядюшке Антону. Мама Аня случайно перепутала принцев, но так оказалось лучше для всех."],
-    ["Антон", "Не знаю, что ты сделала с ним, какую магию использовала, но он изменился. Он сегодня шутил, Аня. Понимаешь? Артур! Шутил! Смеялся утром по-настоящему."],
-    ["Аня", "Всё точно будет хорошо, Артур. К тому же у тебя теперь появился новый друг. Он будет греть тебе душу."],
-    ["Аня — маме", "Не нужно винить себя. Всё, что было, осталось там. Ушло с ним. Но не избегай меня, мама, прошу тебя!"],
-    ["Антон", "Артур мой брат. Я хочу, чтобы он был счастлив, даже если я этого и не показываю."],
-    ["Антон", "Иногда двух недель достаточно, чтобы полюбить, даже нескольких минут."],
     ["Света", "Это несправедливо. Поступок твоего отца тебя не касается. И никто не имеет права распускать руки и вершить самосуд."],
-    ["Артур", "Когда вижу, что родному человеку больно, иду и убираю то, что причиняет эту боль. Это единственное, что я умею."],
+    ["Антон", "Иногда двух недель достаточно, чтобы полюбить, даже нескольких минут."],
+    ["Аня", "Всё точно будет хорошо, Артур. К тому же у тебя теперь появился новый друг. Он будет греть тебе душу."],
     ["Аня", "Не злись на Антона. Он, возможно, не видит проблемы. Даже если твоя мама так ведёт себя с тобой, Антон в этом не виноват: мы не можем отвечать за поступки других и их эмоции. Так у тебя будет хоть один близкий человек."],
+    ["Антон", "Артур мой брат. Я хочу, чтобы он был счастлив, даже если я этого и не показываю."],
+    ["Артур", "Когда вижу, что родному человеку больно, иду и убираю то, что причиняет эту боль. Это единственное, что я умею."],
+    ["Антон", "Не знаю, что ты сделала с ним, какую магию использовала, но он изменился. Он сегодня шутил, Аня. Понимаешь? Артур! Шутил! Смеялся утром по-настоящему."],
     ["Аня и Артур", "— Спасибо.<br>— За что?<br>— За всё: за тебя, за заботу."],
+    ["Аня — маме", "Не нужно винить себя. Всё, что было, осталось там. Ушло с ним. Но не избегай меня, мама, прошу тебя!"],
     ["Аня и Артур", "— Загадай желание.<br>— Уже загадала.<br>— Что?<br>— Если скажу, оно не исполнится.<br>— Я исполню. Говори!<br>— Чтобы ты всегда был моим."]
   ];
   const quoteFor = i => { const q = QUOTES_UP[i % QUOTES_UP.length]; return { who: q[0], text: q[1] }; };
@@ -195,6 +209,34 @@ body{background:var(--night)}
   const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
   const item = (c, l) => CHAINS[c].items[l - 1];
   const svg = s => `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
+
+  /* ---------- снегопад ---------- */
+  (function snow() {
+    const cv = $("snow"), cx = cv.getContext("2d");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { cv.remove(); return; }
+    let W, H, dpr, flakes = [];
+    const size = () => {
+      dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(140, W * H / 9000));
+      while (flakes.length < n) flakes.push(mk(true));
+      flakes.length = n;
+    };
+    const mk = any => { const z = Math.random(); return { x: Math.random() * W, y: any ? Math.random() * H : -10, r: .8 + z * 2.6, v: 18 + z * 46, a: .35 + z * .55, s: Math.random() * 6.28, w: .4 + Math.random() * .9 }; };
+    let t0 = performance.now();
+    function frame(t) {
+      const dt = Math.min(.05, (t - t0) / 1000); t0 = t;
+      cx.clearRect(0, 0, W, H);
+      for (const f of flakes) {
+        f.s += dt * f.w; f.y += f.v * dt; f.x += Math.sin(f.s) * 14 * dt;
+        if (f.y > H + 6) Object.assign(f, mk(false));
+        cx.globalAlpha = f.a; cx.fillStyle = "#fff";
+        cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.2832); cx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    addEventListener("resize", size); size(); requestAnimationFrame(frame);
+  })();
 
   /* ---------- сохранение ---------- */
   function fresh() {
@@ -234,7 +276,7 @@ body{background:var(--night)}
   function checkChapter() {
     while (S.ch < CHAPTERS.length && S.stars >= NEED[S.ch]) {
       const i = S.ch++; save();
-      GEMS.add(3, "Тёплая осень · глава " + (i + 1));
+      GEMS.add(3, "Уютная зима · глава " + (i + 1));
       window.track && track("merge", "chapter", "Глава " + (i + 1));
       showScene(i, true);
     }
@@ -285,7 +327,7 @@ body{background:var(--night)}
     const card = b.closest(".mg-ord"), k = +card.dataset.k, o = S.orders[k], cells = findFor(o); if (!cells) return;
     cells.forEach(i => S.b[i] = null);
     S.stars += o.stars; S.done = (S.done || 0) + 1;
-    if (o.gems) GEMS.add(o.gems, "Тёплая осень · заказ");
+    if (o.gems) GEMS.add(o.gems, "Уютная зима · заказ");
     S.orders[k] = newOrder(); save();
     window.track && track("merge", "order", "Заказ " + (S.done <= 10 ? S.done : S.done <= 50 ? "11–50" : "50+"));
     toast(`${PEOPLE[o.who].name}: спасибо! +⭐ ${o.stars}${o.gems ? ` · +💎 ${o.gems}` : ""}`);
@@ -343,7 +385,7 @@ body{background:var(--night)}
       S.b[b] = { c: x.c, l: x.l + 1 }; S.b[a] = null;
       const isNew = !S.seen[x.c + (x.l + 1)]; S.seen[x.c + (x.l + 1)] = 1;
       if (isNew) toast("Новая вещь: " + item(x.c, x.l + 1).name);
-      if (isNew && x.l + 1 === MAX) GEMS.add(1, "Тёплая осень · " + item(x.c, MAX).name);
+      if (isNew && x.l + 1 === MAX) GEMS.add(1, "Уютная зима · " + item(x.c, MAX).name);
       sel = b;
       if (!S.started) { S.started = 1; window.track && track("merge", "start", "Первое слияние"); }
       save(); drawCell(a); drawCell(b, "pop");
@@ -400,14 +442,14 @@ body{background:var(--night)}
   function showScene(i, isNew) {
     const c = CHAPTERS[i], q = quoteFor(i);
     overlay(`<h2>${isNew ? "Открыта глава " + (i + 1) : "Глава " + (i + 1)}</h2>
-      <div class="mg-scene"><img src="../pary/${c.src}" alt="${c.title}"></div>
+      <div class="mg-scene"><img src="${c.src}" alt="${c.title}"></div>
       <p><b style="color:var(--frost)">${c.title}</b>${isNew ? " · +3 💎" : ""}</p>
       <div class="mg-quote">${q.text.startsWith("—") ? q.text : "«" + q.text + "»"}<small>${q.who} · «Осколки первой любви»</small></div>
       <button class="btn btn-main" type="button" data-close>${isNew ? "Играть дальше" : "Закрыть"}</button>`);
   }
   $("chapters").onclick = $("chBtn").onclick = () => {
-    const ov = overlay(`<h2>Главы</h2><p>Выполняй заказы героев и собирай ⭐ — за звёзды открываются сцены из «Осколков».</p>
-      <div class="mg-chapters">${CHAPTERS.map((c, i) => `<button type="button" class="${i < S.ch ? "" : "lock"}" data-i="${i}"><img src="../pary/${c.src}" alt="" loading="lazy"><span>${i < S.ch ? c.title : `🔒 ⭐ ${NEED[i]}`}</span></button>`).join("")}</div>`);
+    const ov = overlay(`<h2>Главы</h2><p>Выполняй заказы героев и собирай ⭐ — за звёзды открываются зимние сцены из «Осколков».</p>
+      <div class="mg-chapters">${CHAPTERS.map((c, i) => `<button type="button" class="${i < S.ch ? "" : "lock"}" data-i="${i}"><img src="${c.src}" alt="" loading="lazy"><span>${i < S.ch ? c.title : `🔒 ⭐ ${NEED[i]}`}</span></button>`).join("")}</div>`);
     ov.querySelector(".mg-chapters").onclick = e => { const b = e.target.closest("button"); if (!b || b.classList.contains("lock")) return; ov.remove(); showScene(+b.dataset.i); };
   };
   $("coll").onclick = () => {
@@ -433,7 +475,7 @@ body{background:var(--night)}
   function drawAll() { for (let i = 0; i < N; i++) drawCell(i); drawInfo(); drawOrders(); drawEnergy(); drawChapter(); }
   drawAll(); save();
   setInterval(drawEnergy, 1000);
-  GEMS.chip($("gems"), `В «Тёплой осени» кристаллы дают за заказы с вещами 4–5 уровня, за новые вещи 5 уровня и за каждую открытую главу. За ${REFILL} 💎 можно заполнить энергию.`);
+  GEMS.chip($("gems"), `В «Уютной зиме» кристаллы дают за заказы с вещами 4–5 уровня, за новые вещи 5 уровня и за каждую открытую главу. За ${REFILL} 💎 можно заполнить энергию.`);
   if (first) toast("Перетащи чайный листик на такой же листик");
   GEMS.offerDaily();
 })();
