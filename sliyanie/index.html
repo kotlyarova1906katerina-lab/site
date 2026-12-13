@@ -15,7 +15,7 @@
 <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icon-180.png">
 <title>Уютная зима — игра-слияние по «Осколкам первой любви»</title>
-<meta name="description" content="Игра-слияние по «Осколкам первой любви»: соединяй одинаковые вещи, собирай чай, какао, бантики, шапку и куртку Артура, выполняй заказы героев и открывай зимние главы истории.">
+<meta name="description" content="Игра-слияние по «Осколкам первой любви»: соединяй одинаковые вещи, собирай снежинки, горячий шоколад с зефирками, имбирных человечков, шапку, ёлочные игрушки и еловые ветки, выполняй заказы героев и открывай зимние главы истории.">
 <meta property="og:title" content="Уютная зима — игра-слияние по «Осколкам первой любви»">
 
 <link rel="stylesheet" href="../assets/style.css?v=20261213g">
@@ -149,7 +149,7 @@ body{background:var(--night)}
     <button type="button" id="chapters">📖 Главы</button>
     <button type="button" id="coll">🧺 Коллекция</button>
   </div>
-  <p class="mg-note">Перетаскивай вещь на такую же — они сольются в вещь посильнее. Буфет и шкаф дают новые вещи за ⚡. Кристаллы общие для всех игр. <a href="../igry/">Все игры</a></p>
+  <p class="mg-note">Перетаскивай вещь на такую же — они сольются в вещь посильнее. Буфет, шкаф и окно дают новые вещи за ⚡. Кристаллы общие для всех игр. <a href="../igry/">Все игры</a></p>
 </main>
 <div class="mg-toast" id="toast"></div>
 
@@ -157,7 +157,7 @@ body{background:var(--night)}
 <script src="../assets/site.js?v=20261025"></script>
 <script src="../assets/gems.js?v=20261018a"></script>
 <script src="../pary/cards.js?v=20261018d"></script>
-<script src="items.js?v=20261025"></script>
+<script src="items.js?v=20261213a"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -167,11 +167,11 @@ body{background:var(--night)}
   const STAR = [0, 1, 2, 4, 8, 15];                            // звёзды за вещь по уровню
   const KEY = "oskolki-merge";
   const PEOPLE = {
-    anya:  { name: "Аня",   likes: ["bow", "hat", "tea", "cocoa"] },
-    artur: { name: "Артур", likes: ["jacket", "tea", "cocoa", "dog"] },
-    anton: { name: "Антон", likes: ["cocoa", "dog", "hat", "tea"] },
-    lika:  { name: "Лика",  likes: ["bow", "cocoa", "jacket"] },
-    basya: { name: "Бася",  likes: ["dog", "dog", "hat"] }
+    anya:  { name: "Аня",   likes: ["toy", "hat", "snow", "cocoa"] },
+    artur: { name: "Артур", likes: ["fir", "cocoa", "ginger", "hat"] },
+    anton: { name: "Антон", likes: ["snow", "cocoa", "ginger", "fir"] },
+    lika:  { name: "Лика",  likes: ["toy", "cocoa", "ginger"] },
+    basya: { name: "Бася",  likes: ["snow", "snow", "ginger"] }
   };
   /* главы: сколько всего звёзд нужно и какая зимняя сцена открывается (картинки в sliyanie/img/zima/) */
   const NEED = [6, 16, 30, 48, 70, 96, 126, 160, 198, 240, 286, 336];
@@ -241,13 +241,27 @@ body{background:var(--night)}
   /* ---------- сохранение ---------- */
   function fresh() {
     const b = Array(N).fill(null);
-    b[3 * COLS + 2] = { g: "kitchen" }; b[3 * COLS + 4] = { g: "wardrobe" };
-    [[2, 2, "tea"], [2, 4, "bow"], [4, 2, "tea"], [4, 4, "bow"], [4, 3, "cocoa"], [2, 3, "hat"]].forEach(([r, c, ch]) => b[r * COLS + c] = { c: ch, l: 1 });
-    return { b, en: EN_MAX, et: Date.now(), stars: 0, ch: 0, orders: [], seen: {}, done: 0 };
+    b[3 * COLS + 2] = { g: "kitchen" }; b[3 * COLS + 3] = { g: "window" }; b[3 * COLS + 4] = { g: "wardrobe" };
+    [[2, 2, "snow"], [2, 4, "toy"], [4, 2, "snow"], [4, 4, "toy"], [4, 3, "cocoa"], [2, 3, "hat"]].forEach(([r, c, ch]) => b[r * COLS + c] = { c: ch, l: 1 });
+    return { b, en: EN_MAX, et: Date.now(), stars: 0, ch: 0, orders: [], seen: {}, done: 0, v: 2 };
   }
   let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   const first = !S || !Array.isArray(S.b) || S.b.length !== N;
   if (first) S = fresh();
+  /* осенние сохранения: старые цепочки становятся зимними, на поле появляется окно */
+  if (!S.v) {
+    const OLD = { tea: "snow", dog: "ginger", bow: "toy", jacket: "fir" }, to = c => OLD[c] || c;
+    S.b.forEach(x => { if (x && x.c) x.c = to(x.c); });
+    (S.orders || []).forEach(o => o.needs.forEach(n => n.c = to(n.c)));
+    const seen = {}; Object.keys(S.seen || {}).forEach(k => { const m = k.match(/^([a-z]+)(\d)$/); if (m) seen[to(m[1]) + m[2]] = 1; }); S.seen = seen;
+    if (!S.b.some(x => x && x.g === "window")) {
+      const mid = 3 * COLS + 3; let at = S.b[mid] ? -1 : mid;
+      if (at < 0) { let bd = 1e9; S.b.forEach((x, i) => { if (x) return; const d = Math.abs(Math.floor(i / COLS) - 3) + Math.abs(i % COLS - 3); if (d < bd) { bd = d; at = i; } }); }
+      if (at < 0) { let lo = 9; S.b.forEach((x, i) => { if (x && x.c && x.l < lo) { lo = x.l; at = i; } }); }
+      if (at >= 0) S.b[at] = { g: "window" };
+    }
+    S.v = 2; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   S.b.forEach(x => { if (x && x.c) S.seen[x.c + x.l] = 1; });
 
@@ -348,10 +362,10 @@ body{background:var(--night)}
   let sel = -1, warnDel = false;
   function drawInfo() {
     const x = S.b[sel];
-    if (sel < 0 || !x) { $("info").innerHTML = `<div class="tx">Нажми на вещь, чтобы узнать, во что она превратится. <b>Буфет</b> и <b>шкаф</b> выдают новые вещи.</div>`; return; }
+    if (sel < 0 || !x) { $("info").innerHTML = `<div class="tx">Нажми на вещь, чтобы узнать, во что она превратится. <b>Буфет</b>, <b>шкаф</b> и <b>окно</b> выдают новые вещи.</div>`; return; }
     if (x.g) {
-      const names = Object.keys(CHAINS).filter(c => CHAINS[c].gen === x.g).map(c => CHAINS[c].title.toLowerCase().replace("артура", "Артура"));
-      $("info").innerHTML = `<span class="ic">${svg(GENS[x.g].svg)}</span><div class="tx"><b>${GENS[x.g].name}</b> · нажми ещё раз — получишь ${names.join(", ")}. Стоит 1 ⚡</div>`;
+      const names = Object.keys(CHAINS).filter(c => CHAINS[c].gen === x.g).map(c => CHAINS[c].items[0].name.toLowerCase());
+      $("info").innerHTML = `<span class="ic">${svg(GENS[x.g].svg)}</span><div class="tx"><b>${GENS[x.g].name}</b> · нажми ещё раз — выпадет ${names.join(" или ")}. Стоит 1 ⚡</div>`;
       return;
     }
     const it = item(x.c, x.l), next = x.l < MAX ? item(x.c, x.l + 1) : null;
@@ -395,7 +409,7 @@ body{background:var(--night)}
     drawInfo(); drawOrders();
   }
 
-  /* перетаскивание пальцем или мышкой; простое нажатие — выбрать (или включить буфет/шкаф) */
+  /* перетаскивание пальцем или мышкой; простое нажатие — выбрать (или включить буфет, шкаф, окно) */
   let drag = null, ghost = null;
   const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); const c = el && el.closest(".mg-cell"); return c && board.contains(c) ? +c.dataset.i : -1; };
   board.addEventListener("pointerdown", e => {
@@ -459,7 +473,7 @@ body{background:var(--night)}
   };
   function energyBox() {
     tickEnergy();
-    const ov = overlay(`<h2>Энергия ⚡</h2><p>Буфет и шкаф тратят 1 ⚡ за вещь. Энергия копится сама: +1 в минуту, до ${EN_MAX}.</p>
+    const ov = overlay(`<h2>Энергия ⚡</h2><p>Буфет, шкаф и окно тратят 1 ⚡ за вещь. Энергия копится сама: +1 в минуту, до ${EN_MAX}.</p>
       <p style="color:var(--frost);font:600 20px var(--body)">Сейчас ⚡ ${S.en} из ${EN_MAX}</p>
       <button class="btn btn-main" type="button" id="refill" ${S.en >= EN_MAX ? "disabled" : ""}>Заполнить за ${REFILL} 💎</button>
       <p id="refMsg"></p>`);
@@ -476,7 +490,7 @@ body{background:var(--night)}
   drawAll(); save();
   setInterval(drawEnergy, 1000);
   GEMS.chip($("gems"), `В «Уютной зиме» кристаллы дают за заказы с вещами 4–5 уровня, за новые вещи 5 уровня и за каждую открытую главу. За ${REFILL} 💎 можно заполнить энергию.`);
-  if (first) toast("Перетащи чайный листик на такой же листик");
+  if (first) toast("Перетащи снежинку на такую же снежинку");
   GEMS.offerDaily();
 })();
 </script>
