@@ -70,6 +70,16 @@
     g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return c;
   })();
 
+  // языки пламени над кнопкой «Смотреть сериал»: мягкие пятна, остывают от белого к тёмно-красному
+  const fireBtn = hero.querySelector('.btn-fire');
+  const flameSpr = [[255, 226, 140], [255, 168, 62], [242, 94, 26], [165, 38, 12]].map(([r, g, b]) => {
+    const c = document.createElement('canvas'); c.width = c.height = 48;
+    const x = c.getContext('2d'), gr = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    gr.addColorStop(0, `rgba(${r},${g},${b},.9)`); gr.addColorStop(.45, `rgba(${r},${g},${b},.35)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr; x.fillRect(0, 0, 48, 48); return c;
+  });
+  const flames = []; let flameAcc = 0, nextBtnSpark = .4;
+
   /* ---------- частицы ---------- */
   const flakes = [], dust = [];
   function spawn(toScreen, burst, at) {
@@ -155,6 +165,8 @@
       nextScreen = rnd(2.2, 4.2);
     }
 
+    if (fireBtn) fire(dt);
+
     for (let i = flakes.length - 1; i >= 0; i--) {
       const f = flakes[i]; f.t += dt; f.ph += f.vph * dt; f.rot += f.vr * dt;
       f.heat = Math.max(0, f.heat - dt * (f.ember ? .24 : .45));
@@ -202,6 +214,46 @@
       ctx.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2);
     }
     raf = requestAnimationFrame(step);
+  }
+
+  function fire(dt) {
+    const br = fireBtn.getBoundingClientRect(), hb = hero.getBoundingClientRect();
+    if (!br.width) return;
+    const L = br.left - hb.left, T = br.top - hb.top, BW = br.width, rad = 12;
+    const hot = fireBtn.matches(':hover') ? 1.6 : 1;
+    // новые языки по верхней кромке (у скруглённых углов — чуть ниже)
+    flameAcc += dt * BW / 200 * 120 * hot;
+    while (flameAcc >= 1) {
+      flameAcc--;
+      const u = Math.random(), x = L + 5 + u * (BW - 10), e = Math.min(x - L, L + BW - x);
+      const y = T + rnd(3, 7) + (e < rad ? (rad - e) * .6 : 0);
+      // языки повыше в середине кнопки, пониже к краям
+      const mid = 1 - Math.pow(Math.abs(u - .5) * 2, 2) * .5;
+      flames.push({ x, y, vx: rnd(-6, 6), vy: -rnd(30, 60) * mid * (hot > 1 ? 1.25 : 1), s: rnd(7, 13) * (e < rad ? .7 : 1), t: 0, life: rnd(.4, .8) * mid, wob: rnd(0, 100) });
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = flames.length - 1; i >= 0; i--) {
+      const f = flames[i]; f.t += dt;
+      const k = f.t / f.life;
+      if (k >= 1) { flames.splice(i, 1); continue; }
+      f.vx += Math.sin(clock * 9 + f.wob) * 70 * dt * k; f.vy -= 45 * dt;
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      // язык: к верху вытягивается и сужается, остывает от жёлтого к тёмно-красному
+      const w = f.s * (1.1 - k * .75), h = f.s * (1.7 + k * 2.4), spr = flameSpr[Math.min(3, k * 4 | 0)];
+      ctx.globalAlpha = (k < .12 ? k / .12 : 1) * (1 - k) * .75;
+      ctx.drawImage(spr, f.x - w / 2, f.y - h * .72, w, h);
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // искры с кнопки
+    nextBtnSpark -= dt;
+    if (nextBtnSpark <= 0) {
+      nextBtnSpark = rnd(.18, .45) / hot;
+      flakes.push({
+        x: L + rnd(.08, .92) * BW, y: T + 2, vx: rnd(-20, 20), vy: -rnd(40, 85), s: rnd(1, 1.7), ember: true,
+        spr: driftPool[Math.random() * driftPool.length | 0], L: 60, rot: 0, vr: 0, ph: 0, vph: 0,
+        heat: 1, t: 0, life: rnd(1.3, 2.6), wob: rnd(0, 100), scr: false, rise: rnd(25, 45)
+      });
+    }
   }
 
   function start() { if (running) return; running = true; last = 0; if (!raf) raf = requestAnimationFrame(step); }

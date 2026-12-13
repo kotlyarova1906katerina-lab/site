@@ -282,3 +282,28 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--mist);fon
 .burn-cv{position:absolute;pointer-events:none}
 .burn-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%;border-radius:4px;transition:opacity .3s}
 @media (max-width:900px){.burn-photo{max-width:380px}}
+/* кнопка «Смотреть сериал» на главной — пылает; языки пламени и искры над ней рисует assets/ash.js */
+.btn-fire{position:relative;isolation:isolate;color:#fff6e2;font-weight:700;padding:16px 28px;
+  text-shadow:0 1px 2px rgba(60,8,0,.9),0 0 12px rgba(255,170,70,.45);
+  background:linear-gradient(180deg,rgba(255,220,150,.32),rgba(255,220,150,0) 48%),
+    linear-gradient(100deg,#6a1305 0%,#b52f0c 16%,#ec6220 34%,#ffb04a 48%,#f06c28 62%,#bd380f 80%,#6a1305 100%);
+  background-size:100% 100%,260% 100%;background-position:0 0,0% 50%;
+  box-shadow:inset 0 0 0 1px rgba(255,200,120,.55),inset 0 -7px 16px rgba(90,10,0,.5),0 0 16px rgba(255,110,30,.5),0 0 38px rgba(255,70,10,.26);
+  animation:fire-flow 5.5s ease-in-out infinite alternate,fire-glow 2.3s linear infinite}
+.btn-fire::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(38% 120% at 50% 118%,rgba(255,232,150,.65),rgba(255,180,80,.25) 45%,transparent 72%),
+    radial-gradient(30% 100% at 50% 120%,rgba(255,210,110,.5),transparent 70%);
+  background-size:180% 100%,140% 100%;background-repeat:no-repeat;background-position:10% 0,90% 0;
+  animation:fire-hot 3.1s ease-in-out infinite alternate,fire-flick 1.3s steps(1,end) infinite}
+.btn-fire:hover{filter:brightness(1.1) saturate(1.12)}
+.btn-fire:active{transform:translateY(1px)}
+@keyframes fire-flow{to{background-position:0 0,100% 50%}}
+@keyframes fire-hot{50%{background-position:70% 0,30% 0}to{background-position:35% 0,75% 0}}
+@keyframes fire-flick{0%{opacity:.85}17%{opacity:1}31%{opacity:.7}48%{opacity:.95}63%{opacity:.78}79%{opacity:1}91%{opacity:.82}}
+@keyframes fire-glow{
+  0%,100%{box-shadow:inset 0 0 0 1px rgba(255,200,120,.55),inset 0 -7px 16px rgba(90,10,0,.5),0 0 16px rgba(255,110,30,.5),0 0 38px rgba(255,70,10,.26)}
+  23%{box-shadow:inset 0 0 0 1px rgba(255,214,140,.7),inset 0 -7px 16px rgba(90,10,0,.4),0 0 22px rgba(255,130,40,.65),0 0 52px rgba(255,80,10,.36)}
+  41%{box-shadow:inset 0 0 0 1px rgba(255,200,120,.5),inset 0 -7px 16px rgba(90,10,0,.55),0 0 14px rgba(255,100,25,.45),0 0 34px rgba(255,60,10,.22)}
+  67%{box-shadow:inset 0 0 0 1px rgba(255,220,150,.72),inset 0 -7px 16px rgba(90,10,0,.38),0 0 24px rgba(255,140,45,.7),0 0 58px rgba(255,90,15,.38)}
+  82%{box-shadow:inset 0 0 0 1px rgba(255,205,125,.58),inset 0 -7px 16px rgba(90,10,0,.48),0 0 17px rgba(255,115,30,.52),0 0 40px rgba(255,70,10,.28)}}
+@media (prefers-reduced-motion:reduce){.btn-fire,.btn-fire::before{animation:none}}
