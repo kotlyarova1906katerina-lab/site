@@ -21,23 +21,36 @@
 <link rel="stylesheet" href="../assets/style.css?v=20261213f">
 <style>
 .ep-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
-/* серии — Бася с номером серии на «жетоне» */
-.pup{position:relative;display:block;text-decoration:none;border-radius:50%;aspect-ratio:1;transition:transform .2s}
-.pup img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(185,211,230,.22);transition:box-shadow .2s,filter .2s}
-.pup b{position:absolute;right:-2px;bottom:-2px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;display:grid;place-items:center;
-  font:700 15px/1 var(--body);font-variant-numeric:tabular-nums;color:#2a1a05;background:linear-gradient(180deg,#f3d791,#d9a64c);box-shadow:0 2px 6px rgba(0,0,0,.45)}
-.pup:hover{transform:translateY(-3px)}
-.pup:hover img{box-shadow:0 0 0 2px var(--gold)}
-.pup[aria-current="true"] img{box-shadow:0 0 0 3px var(--ember),0 0 18px rgba(224,137,106,.55)}
+/* кнопки серий: 1 сезон — стеклянные осколки, 2 сезон — тлеющие угольки; номер серии в центре */
+.pup{position:relative;display:block;text-decoration:none;aspect-ratio:1;transition:transform .2s,filter .2s}
+.pup svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pup b{position:absolute;inset:0;display:grid;place-items:center;font:400 22px/1 var(--display);font-variant-numeric:lining-nums;color:#f4f8fb;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.pup:hover{transform:translateY(-3px);filter:brightness(1.18)}
 .pup[aria-current="true"]{animation:wiggle 1.6s ease-in-out infinite}
-.pup.soon{cursor:default}
-.pup.soon img{filter:grayscale(1) brightness(.45)}
-.pup.soon b{background:var(--ink2);color:var(--mist)}
-.pup.soon i{position:absolute;inset:0;display:grid;place-items:center;font:600 12px var(--body);font-style:normal;color:var(--frost);letter-spacing:.04em}
-.pup.soon:hover{transform:none}
+.pup.soon{cursor:default;filter:grayscale(.85) brightness(.6)}
+.pup.soon:hover{transform:none;filter:grayscale(.85) brightness(.6)}
+.pup.soon i{position:absolute;left:0;right:0;bottom:14%;text-align:center;font:600 10px var(--body);font-style:normal;color:var(--frost);letter-spacing:.06em}
+.pup.soon b{transform:translateY(-12%)}
+/* осколок */
+.sh-fill{fill:url(#shGlass)}
+.sh-shine{fill:url(#shShine)}
+.sh-edge{fill:none;stroke:url(#shEdge);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sh-crack{fill:none;stroke:rgba(235,245,252,.38);stroke-width:1;vector-effect:non-scaling-stroke}
+.pup.shard svg{filter:drop-shadow(0 4px 7px rgba(0,0,0,.5))}
+.pup.shard[aria-current="true"] .sh-edge{stroke:var(--ember);stroke-width:2.6}
+.pup.shard[aria-current="true"] svg{filter:drop-shadow(0 0 10px rgba(224,137,106,.75))}
+/* уголёк */
+.em-coal{fill:url(#emCoal)}
+.em-hot{fill:url(#emHot)}
+.em-crack{fill:none;stroke:#ffa24a;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;opacity:.9;vector-effect:non-scaling-stroke;filter:url(#emGlow)}
+.pup.ember svg{filter:drop-shadow(0 0 8px rgba(255,110,30,.45))}
+.pup.ember[aria-current="true"] svg{filter:drop-shadow(0 0 14px rgba(255,140,40,.9))}
+.pup.ember b{color:#ffe7c4;text-shadow:0 0 8px rgba(255,140,40,.8),0 1px 2px rgba(0,0,0,.8)}
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){.pup[aria-current="true"]{animation:none}.pup:hover{transform:none}}
-.pup .qok{position:absolute;top:0;right:2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--body);background:#5cc27a;color:#0d1219;box-shadow:0 0 0 2px var(--night)}
+.season-soon{margin-top:4px;padding:18px 20px;border-radius:16px;border:1px solid rgba(255,140,60,.35);background:radial-gradient(120% 140% at 0% 100%,rgba(255,110,30,.16),transparent 60%),var(--ink);
+  font:400 20px/1.35 var(--display);color:#ffe2bf;text-shadow:0 0 14px rgba(255,120,40,.35);text-wrap:balance}
+.pup .qok{position:absolute;top:0;right:2px;z-index:1;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--body);background:#5cc27a;color:#0d1219;box-shadow:0 0 0 2px var(--night)}
 .pup .qok.gold{background:var(--gold,#e9c27a)}
 .quiz-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .quiz-row[hidden]{display:none}
@@ -75,6 +88,14 @@
       <a class="muted" id="ep-vk" href="#" target="_blank" rel="noopener">Открыть эту серию в ВК</a>
       <div class="eyebrow" style="margin-top:12px">Все серии</div>
       <div class="know" id="know" hidden></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <linearGradient id="shGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe3f1" stop-opacity=".42"/><stop offset=".45" stop-color="#7fa3bf" stop-opacity=".16"/><stop offset=".55" stop-color="#e9f3fa" stop-opacity=".34"/><stop offset="1" stop-color="#6d8fab" stop-opacity=".14"/></linearGradient>
+        <linearGradient id="shShine" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="shEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".45" stop-color="#e3b65f"/><stop offset="1" stop-color="#b9d3e6"/></linearGradient>
+        <radialGradient id="emCoal" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#4a2416"/><stop offset=".6" stop-color="#23130d"/><stop offset="1" stop-color="#120a07"/></radialGradient>
+        <radialGradient id="emHot" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#ff7a26" stop-opacity=".55"/><stop offset=".55" stop-color="#ff5a14" stop-opacity=".12"/><stop offset="1" stop-color="#ff5a14" stop-opacity="0"/></radialGradient>
+        <filter id="emGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs></svg>
       <div id="seasons"></div>
       <p class="muted">Новые серии выходят по понедельникам и четвергам.</p>
       <div class="btns"><a class="btn btn-ghost" data-link="vkChannel" href="#" target="_blank" rel="noopener">Подписаться на канал</a><a class="btn btn-ghost" href="../test/">Кто ты из героев?</a></div>
@@ -86,7 +107,7 @@
 <footer><div class="wrap">© Екатерина Котлярова. Видео создано с помощью нейросетей по мотивам книги.</div></footer>
 
 <script src="../assets/site.js?v=20261025"></script>
-<script src="../data/episodes.js?v=20261213b"></script>
+<script src="../data/episodes.js?v=20261213c"></script>
 <script src="../assets/gems.js?v=20261018a"></script>
 <script src="../data/quiz.js?v=20261027"></script>
 <script src="../assets/quiz.js?v=20261017"></script>
@@ -98,13 +119,29 @@ const keyOf = e => e.s === 1 ? String(e.n) : e.s + "-" + e.n;
 const ALL = SEASONS.flatMap(S => S.eps.map(e => Object.assign({}, e, { s: S.s, st: S.title, key: keyOf({ s: S.s, n: e.n }) })));
 const total = ALL.length;
 const qmark = e => { const r = e.s === 1 && window.QUIZ && QUIZ.result(e.n); return r ? `<span class="qok${r.best >= 5 ? " gold" : ""}" title="Викторина: ${r.best} из 5">✓</span>` : ""; };
-/* Бася — рыжий щенок из книги; номер серии у неё на жетоне */
-const basya = (n, soon) => `<img src="basya.webp" alt="" width="220" height="220" loading="lazy"><b>${n}</b>${soon ? "<i>скоро</i>" : ""}`;
+/* кнопка серии: осколок (1 сезон) или уголёк (2 сезон); форма зависит от номера, чтобы осколки были разные */
+const SHARDS = [
+  ["50,4 95,31 83,96 13,89 5,27", "48,46", [0, 2]], ["30,5 92,15 96,70 55,97 6,63", "52,52", [1, 3]],
+  ["9,13 70,4 96,49 61,96 14,81", "50,50", [0, 3]], ["46,3 91,40 75,96 10,94 18,30", "46,56", [1, 3]],
+  ["20,7 86,9 95,58 40,98 4,48", "54,46", [0, 3]], ["60,4 97,44 80,93 20,97 3,40", "48,52", [0, 2]],
+  ["38,3 94,22 88,84 34,97 5,58", "52,48", [1, 4]]
+];
+const shardSvg = n => { const [pts, c, [v1, v2]] = SHARDS[n % SHARDS.length], P = pts.split(" ");
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon class="sh-fill" points="${pts}"/><polygon class="sh-shine" points="${pts}"/>`
+    + `<path class="sh-crack" d="M${c}L${P[v1]}M${c}L${P[v2]}"/><polygon class="sh-edge" points="${pts}"/></svg>`; };
+const emberSvg = n => { const P = (r, g) => `${(50 + r * Math.cos(g)).toFixed(1)} ${(50 + r * Math.sin(g)).toFixed(1)}`;
+  const cr = [0, 1, 2].map(k => { const g = ((n * 47 + k * 120 + 15) % 360) * Math.PI / 180, d = (n + k) % 2 ? .32 : -.32;
+    return `M${P(43, g)}L${P(34, g + d)}L${P(27, g + d * .3)}`; }).join("");
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="em-coal" d="M50 6C74 6 95 24 94 50C93 76 74 95 50 94C25 93 6 75 7 50C8 25 26 6 50 6Z"/>`
+    + `<circle class="em-hot" cx="50" cy="50" r="44"/><path class="em-crack" d="${cr}"/></svg>`; };
+const btn = (look, n, soon) => (look === "ember" ? emberSvg(n) : shardSvg(n)) + `<b>${n}</b>${soon ? "<i>скоро</i>" : ""}`;
 seasonsBox.innerHTML = SEASONS.map(S => {
   const last = S.eps.length ? S.eps[S.eps.length - 1].n : 0;
+  const look = S.look || "shard";
+  if (!S.eps.length && S.teaser) return `<div class="season"><div class="season-h"><b>${S.title}</b></div><div class="season-soon">${S.teaser}</div></div>`;
   const pups = S.eps.map(e => { const x = ALL.find(y => y.s === S.s && y.n === e.n);
-    return `<a class="pup" href="#${x.key}" data-k="${x.key}" aria-label="${S.title}, серия ${e.n}">${basya(e.n)}${qmark(x)}</a>`; }).join("");
-  const soon = S.eps.length < S.total ? `<span class="pup soon" aria-label="${S.title}, серия ${last + 1} скоро">${basya(last + 1, true)}</span>` : "";
+    return `<a class="pup ${look}" href="#${x.key}" data-k="${x.key}" aria-label="${S.title}, серия ${e.n}">${btn(look, e.n)}${qmark(x)}</a>`; }).join("");
+  const soon = S.eps.length < S.total ? `<span class="pup ${look} soon" aria-label="${S.title}, серия ${last + 1} скоро">${btn(look, last + 1, true)}</span>` : "";
   return `<div class="season"><div class="season-h"><b>${S.title}</b><span>${S.eps.length} из ${S.total}</span></div><div class="ep-grid">${pups}${soon}</div></div>`;
 }).join("");
 const find = k => { let i = ALL.findIndex(x => x.key === k); return i < 0 ? 0 : i; };

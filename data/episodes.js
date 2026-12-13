@@ -38,8 +38,10 @@ window.EPISODES = [
 window.EPISODES2 = [
 ];
 
-/* total — сколько серий в сезоне всего; пока выложены не все, в конце показывается «скоро» */
+/* total — сколько серий в сезоне всего; пока выложены не все, в конце показывается «скоро».
+   look — вид кнопок серий: shard — осколки (1 сезон), ember — тлеющие угольки (2 сезон).
+   teaser — надпись, пока в сезоне нет ни одной серии. */
 window.SEASONS = [
-  { s: 1, title: "1 сезон", total: 33, eps: window.EPISODES },
-  { s: 2, title: "2 сезон", total: 19, eps: window.EPISODES2 }
+  { s: 1, title: "1 сезон", total: 31, eps: window.EPISODES, look: "shard" },
+  { s: 2, title: "2 сезон", total: 19, eps: window.EPISODES2, look: "ember", teaser: "Скоро 2 сезон. Чувства будут на грани!" }
 ];
