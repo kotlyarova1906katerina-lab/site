@@ -121,7 +121,7 @@ body{background:var(--night)}
         <div class="lv-legend"><span>❤️ +1</span><span>🔸 осколок +3</span><span><img src="../test/img/lika.jpg" alt="">Лика — минус жизнь</span></div>
         <p>Лови подряд — будет комбо ×2 и ×3. С каждым уровнем быстрее, за новый уровень +❤.</p>
         <div class="lv-legend small" id="legendBon"></div>
-        <p>За каждые 20 очков +1 💎, до 10 💎 за игру. Наберёшь 150 очков — получишь промокод на книгу 🎁</p>
+        <p>За каждые 20 очков +1 💎, до 10 💎 за игру. Наберёшь 1000 очков — получишь промокод на книгу 🎁</p>
         <div class="btns"><button class="btn btn-main" id="go" type="button">Играть</button></div>
       </div>
     </div>
@@ -135,7 +135,7 @@ body{background:var(--night)}
 (function () {
   const KEY = "oskolki-lovi", PER_GEM = 20, MAX_GEMS = 10;
   /* награда за хороший результат: промокод на книгу на Литгороде автор выдаёт сама в сообщениях сообщества ВК (null — не показывать) */
-  const PROMO = { score: 150, text: "Вам доступен промокод для чтения книги на Литгороде. Обратитесь к автору в сообщениях сообщества.", url: "https://vk.me/katerina_kotlyarova", button: "Написать автору" };
+  const PROMO = { score: 1000, text: "Вам доступен промокод для чтения книги на Литгороде. Обратитесь к автору в сообщениях сообщества.", url: "https://vk.me/katerina_kotlyarova", button: "Написать автору" };
   const $ = id => document.getElementById(id);
   const field = $("field"), cv = $("cv"), ctx = cv.getContext("2d"), artur = $("artur");
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
