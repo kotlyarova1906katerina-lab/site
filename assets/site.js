@@ -7,7 +7,9 @@ window.SITE = {
   telegram: "https://t.me/ek_kotlyarova",
   instagram: "https://www.instagram.com/katekotlyarovaauthor",
   litnet: "https://litnet.com/ru/ekaterina-kotlyarova-u3917137",
-  preorder: "", /* ссылка на предзаказ — вставить, когда откроется */
+  chitaiGorod: "https://www.chitai-gorod.ru/product/pepel-nasej-lubvi-3190388", /* «Пепел нашей любви» в Читай-городе */
+  chitaiGorodAuthor: "https://www.chitai-gorod.ru/author/kotlarova-ekaterina-30141754",
+  preorder: "https://www.chitai-gorod.ru/product/pepel-nasej-lubvi-3190388", /* предзаказ бумажной книги */
   /* База для счётчика «Жду книгу» (Supabase, проект oskolki). Ключ publishable — открытый, так и задумано. */
   waitExtra: 72, /* «Жду книгу»: голоса из опроса ВК — прибавляются к отметкам на сайте */
   supabase: { url: "https://svnhmstqcoshhmbscepq.supabase.co", key: "sb_publishable_q7KJgapG_K-yLw3EBZS4mg_QG_D59a-" }
