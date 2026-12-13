@@ -12,7 +12,8 @@
     artur: { name: "Артур", gen: "Артура", c: "var(--glass)" },
     anton: { name: "Антон", gen: "Антона", c: "var(--gold)" },
     lika:  { name: "Лика", gen: "Лики", c: "var(--violet)" },
-    basya: { name: "Бася", gen: "Баси", c: "var(--ember)" }
+    basya: { name: "Бася", gen: "Баси", c: "var(--ember)" },
+    sveta: { name: "Света", gen: "Светы", c: "var(--green)" }
   };
 
   /* день по Москве; карточка №1 выпала 15 октября 2026 */
