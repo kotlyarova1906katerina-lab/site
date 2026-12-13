@@ -115,7 +115,18 @@ window.GAME = {
     torch:  { src: "img/v2/cg_torch.webp", ready: false,  ch: 4, title: "«Ты чей?»" },
     leash:  { src: "img/v2/cg_leash.webp", ready: false,  ch: 4, title: "Бася тянет к нему" },
     grey:   { src: "img/v2/cg_grey.webp", ready: false,   ch: 5, title: "Серая" },
-    twin:   { src: "img/v2/cg_twin.webp", ready: false,   ch: 2, title: "«Эй, новенькая!»" }
+    twin:   { src: "img/v2/cg_twin.webp", ready: false,   ch: 2, title: "«Эй, новенькая!»" },
+    gaze:   { src: "img/v2/cg_gaze.webp", ready: false,   ch: 1, title: "Взгляд из окна" },
+    coffee: { src: "img/v2/cg_coffee.webp", ready: false, ch: 2, title: "Латте без сахара" },
+    cinema: { src: "img/v2/cg_cinema.webp", ready: false, ch: 2, title: "Он не отпускает" },
+    grip:   { src: "img/v2/cg_grip.webp", ready: false,   ch: 3, title: "«Света переживёт»" },
+    phone:  { src: "img/v2/cg_phone.webp", ready: false,  ch: 3, title: "Пароль — твой день рождения" },
+    lamp:   { src: "img/v2/cg_lamp.webp", ready: false,   ch: 4, title: "Тот, кого я бросила" },
+    box:    { src: "img/v2/cg_box.webp", ready: false,    ch: 4, title: "«Ей было холодно»" },
+    forehead: { src: "img/v2/cg_forehead.webp", ready: false, ch: 5, title: "Упрямый" },
+    laced:  { src: "img/v2/cg_laced.webp", ready: false,  ch: 5, title: "Улыбка держится" },
+    hundred:{ src: "img/v2/cg_hundred.webp", ready: false, ch: 5, title: "Сто баллов" },
+    prom:   { src: "img/v2/cg_prom.webp", ready: false,   ch: 5, title: "Выпускной" }
   },
 
   scenes: {
@@ -432,6 +443,7 @@ window.GAME = {
       { hide: "anton" },
       { n: "Он уходит, насвистывая. А я стою у крыльца и прижимаю к груди пакет со сменкой." },
       { t: "Меня впервые за год позвали на свидание. Почему же мне не радостно, а тревожно?" },
+      { cg: "gaze" },
       { n: "Я поднимаю глаза. В окне третьего этажа стоит второй брат. И смотрит прямо на меня." },
       { end: true }
     ],
