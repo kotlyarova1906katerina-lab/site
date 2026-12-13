@@ -114,7 +114,8 @@ window.GAME = {
     mirror: { src: "img/v2/cg_mirror.webp", ready: false, ch: 3, title: "Очень удобная" },
     torch:  { src: "img/v2/cg_torch.webp", ready: false,  ch: 4, title: "«Ты чей?»" },
     leash:  { src: "img/v2/cg_leash.webp", ready: false,  ch: 4, title: "Бася тянет к нему" },
-    grey:   { src: "img/v2/cg_grey.webp", ready: false,   ch: 5, title: "Серая" }
+    grey:   { src: "img/v2/cg_grey.webp", ready: false,   ch: 5, title: "Серая" },
+    twin:   { src: "img/v2/cg_twin.webp", ready: false,   ch: 2, title: "«Эй, новенькая!»" }
   },
 
   scenes: {
