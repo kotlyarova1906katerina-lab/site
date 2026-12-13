@@ -6,6 +6,7 @@ window.SITE = {
   tiktok: "https://www.tiktok.com/@ekaterinakotlyarova",
   telegram: "https://t.me/ek_kotlyarova",
   instagram: "https://www.instagram.com/katekotlyarovaauthor",
+  youtube: "https://www.youtube.com/@KateKotlyarovaauthor",
   litnet: "https://litnet.com/ru/ekaterina-kotlyarova-u3917137",
   chitaiGorod: "https://www.chitai-gorod.ru/product/pepel-nasej-lubvi-3190388", /* «Пепел нашей любви» в Читай-городе */
   book24: "https://book24.ru/product/pepel-nasej-lubvi-9017756/",
