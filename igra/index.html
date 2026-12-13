@@ -568,7 +568,7 @@ Object.entries(V2BG).forEach(([k, f]) => { G.backgrounds[k] = `img/v2/${f}.webp`
 // новые сцены на весь экран (img/v2/cg_*.webp): включаются, как только картинка готова
 const V2CG = ['chin', 'locker', 'alley', 'mine', 'wall', 'door', 'bus', 'brake', 'fingers', 'hug', 'heart', 'support', 'sick', 'pinky', 'window', 'road', 'puppy', 'container'];
 // короткие ролики (без звука) к сценам: показываются в конце главы, если сцену видели в этом прохождении, и в галерее
-const CLIPS = { chin: 'img/v2/clip_chin.mp4' };
+const CLIPS = { chin: 'img/v2/clip_chin.mp4', wall: 'img/v2/clip_wall.mp4', window: 'img/v2/clip_window.mp4', hug: 'img/v2/clip_hug.mp4', heart: 'img/v2/clip_heart.mp4', sick: 'img/v2/clip_sick.mp4', puppy: 'img/v2/clip_puppy.mp4', pinky: 'img/v2/clip_pinky.mp4', road: 'img/v2/clip_road.mp4' };
 V2CG.forEach(k => { const c = (G.cgs || {})[k]; if (c) { c.src = `img/v2/cg_${k}.webp`; c.ready = true; } });
 // гардероб превью: все новые образы по главам, с вариантами внутри глав (шапки, пуховик, последний звонок)
 const V2LIST = {
