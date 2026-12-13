@@ -72,8 +72,8 @@
 
   /* ---------- частицы ---------- */
   const flakes = [], dust = [];
-  function spawn(toScreen, burst) {
-    const x = CX + rnd(-.5, .5) * TW * .9, y = CY + rnd(-.5, .5) * TH * .8;
+  function spawn(toScreen, burst, at) {
+    const x = at ? at[0] : CX + rnd(-.5, .5) * TW * .9, y = at ? at[1] : CY + rnd(-.5, .5) * TH * .8;
     const a = rnd(0, Math.PI * 2), sp = burst ? rnd(60, 260) : rnd(15, 70);
     const f = {
       x, y, ox: x - CX, oy: y - CY,
@@ -91,6 +91,24 @@
     flakes.push(f);
   }
 
+  // искры и пепел с тлеющей кромки фотографии (assets/burn.js)
+  function edgePoint() {
+    const E = window.BURN_EDGE, q = E && E.pick(); if (!q) return null;
+    const er = E.el.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+    return [q[0] + er.left - hr.left, q[1] + er.top - hr.top, er, q[2]];
+  }
+  function spawnEdge() {
+    const p = edgePoint(); if (!p) return;
+    const [x, y, er] = p, cx = er.left + er.width / 2 - hero.getBoundingClientRect().left;
+    const out = Math.sign(x - cx) || 1, ember = Math.random() < .35 + .5 * (p[3] || 0);
+    flakes.push({
+      x, y, vx: out * rnd(5, 35), vy: -rnd(25, 75), s: ember ? rnd(1, 1.8) : rnd(1.8, 3.6), ember,
+      spr: driftPool[Math.random() * driftPool.length | 0], L: 60, rot: rnd(0, 6.28), vr: rnd(-2.5, 2.5), ph: rnd(0, 6.28), vph: rnd(2, 5),
+      heat: ember ? 1 : (Math.random() < .3 ? rnd(.4, .8) : 0), t: 0, life: ember ? rnd(1.8, 3.4) : rnd(3, 5.5), wob: rnd(0, 100),
+      scr: false, rise: rnd(18, 34)
+    });
+  }
+
   function draw(f, x, y, size, alpha, squash, onGlass) {
     ctx.save();
     ctx.translate(x, y); ctx.rotate(f.rot); ctx.scale(1, squash);
@@ -102,20 +120,34 @@
     ctx.globalAlpha = alpha;
     ctx.drawImage(f.spr, -d / 2, -d / 2, d, d);
     if (f.heat > .02) {
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f.heat * .9;
-      const gd = size * 3.2; ctx.drawImage(glow, -gd / 2, -gd / 2, gd, gd);
+      ctx.globalCompositeOperation = 'lighter';
+      if (f.ember) {   // искра с кромки фото: яркая точка с ореолом, мерцает и остывает
+        const fl = .75 + .25 * Math.sin(f.t * 23 + f.wob), h = f.heat * fl;
+        ctx.globalAlpha = h * .7; let gd = 14 + size * 6; ctx.drawImage(glow, -gd / 2, -gd / 2, gd, gd);
+        ctx.globalAlpha = h; gd = 5 + size * 2; ctx.drawImage(glow, -gd / 2, -gd / 2, gd, gd);
+        ctx.fillStyle = `rgba(255,${200 + 55 * h | 0},${120 + 100 * h | 0},${h.toFixed(2)})`; ctx.fillRect(-size * .45, -size * .45, size * .9, size * .9);
+      } else {
+        ctx.globalAlpha = f.heat * .9;
+        const gd = size * 3.2; ctx.drawImage(glow, -gd / 2, -gd / 2, gd, gd);
+      }
     }
     ctx.restore();
   }
 
-  let last = 0, nextDrift = 0, nextScreen = 1.6, clock = 0, running = false, raf = 0;
+  let last = 0, nextDrift = 0, nextScreen = 1.6, nextEdge = .5, nextEdgeScreen = 3.5, clock = 0, running = false, raf = 0;
   function step(now) {
     raf = 0;
     if (!running) return;
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; clock += dt;
     ctx.clearRect(0, 0, W, H);
 
-    nextDrift -= dt; nextScreen -= dt;
+    nextDrift -= dt; nextScreen -= dt; nextEdge -= dt; nextEdgeScreen -= dt;
+    if (window.BURN_EDGE && nextEdge <= 0) { spawnEdge(); nextEdge = rnd(.06, .13) * (small() ? 1.6 : 1); }
+    if (window.BURN_EDGE && nextEdgeScreen <= 0) {
+      const p = edgePoint(), onScreen = flakes.filter(f => f.scr).length;
+      if (p && onScreen < (small() ? 3 : 5)) spawn(true, false, [p[0], p[1]]);
+      nextEdgeScreen = rnd(5, 9);
+    }
     if (nextDrift <= 0) { spawn(false, false); nextDrift = rnd(.22, .45) * (small() ? 1.5 : 1); }
     if (nextScreen <= 0) {
       const onScreen = flakes.filter(f => f.scr).length;
@@ -125,11 +157,11 @@
 
     for (let i = flakes.length - 1; i >= 0; i--) {
       const f = flakes[i]; f.t += dt; f.ph += f.vph * dt; f.rot += f.vr * dt;
-      f.heat = Math.max(0, f.heat - dt * .45);
+      f.heat = Math.max(0, f.heat - dt * (f.ember ? .24 : .45));
       const squash = .3 + .7 * Math.abs(Math.cos(f.ph));   // кувыркается в воздухе
       if (!f.scr) {
         const turb = Math.sin(clock * 1.3 + f.wob) * 18;
-        f.vx += (turb - f.vx * .9) * dt; f.vy += (14 - f.vy * .8) * dt;   // сопротивление воздуха, медленно оседает
+        f.vx += (turb - f.vx * .9) * dt; f.vy += ((f.rise ? -f.rise * Math.max(0, 1 - f.t / 1.6) + 10 : 14) - f.vy * .8) * dt;   // сопротивление воздуха; с фото сначала поднимается тёплым воздухом
         f.x += f.vx * dt; f.y += f.vy * dt;
         const k = f.t / f.life, a = k < .1 ? k / .1 : k > .6 ? Math.max(0, (1 - k) / .4) : 1;
         draw(f, f.x, f.y, f.s, a * .9, squash, false);
