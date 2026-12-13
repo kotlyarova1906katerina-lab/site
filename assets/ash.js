@@ -1,0 +1,190 @@
+/* Пепел над названием: хлопья разлетаются от заголовка, часть летит прямо в зрителя,
+   «прилипает» к экрану и медленно растворяется. Рисуется на холсте поверх .hero.
+   Хлопья заранее рисуются в маленькие картинки (спрайты), в кадре они только двигаются — так быстро и на телефоне. */
+(function () {
+  const box = document.querySelector('.title-ash');
+  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const hero = box.closest('.hero') || box.parentElement;
+  const cv = document.createElement('canvas');
+  cv.className = 'ash-fx'; cv.setAttribute('aria-hidden', 'true');
+  hero.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, CX = 0, CY = 0, TW = 200, TH = 60;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const small = () => W < 700;
+
+  function measure() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const hb = hero.getBoundingClientRect();
+    W = hb.width; H = hb.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rg = document.createRange(); rg.selectNodeContents(box.querySelector('h1'));
+    const rs = [...rg.getClientRects()];
+    if (rs.length) {
+      const L = Math.min(...rs.map(r => r.left)), R = Math.max(...rs.map(r => r.right));
+      const T = Math.min(...rs.map(r => r.top)), B = Math.max(...rs.map(r => r.bottom));
+      CX = (L + R) / 2 - hb.left; CY = (T + B) / 2 - hb.top; TW = R - L; TH = B - T;
+    }
+  }
+
+  /* ---------- спрайты ---------- */
+  function shape() {   // рваный обгоревший лепесток: много точек, глубокие зазубрины, вытянутый
+    const n = 11 + (Math.random() * 8 | 0), pts = [], stretch = rnd(.45, .85), skew = rnd(-.35, .35);
+    let r = rnd(.7, 1);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + rnd(-.18, .18);
+      r = Math.min(1, Math.max(.5, r + rnd(-.22, .22)));
+      const rr = Math.random() < .16 ? r * rnd(.35, .6) : r;
+      const x = Math.cos(a) * rr, y = Math.sin(a) * rr * stretch;
+      pts.push([x + y * skew, y]);
+    }
+    return pts;
+  }
+  // спрайт: фигура радиусом 1 занимает px/2.4, по краям запас под мягкость
+  function makeSprite(px, L, soft) {
+    const c = document.createElement('canvas'); c.width = c.height = px;
+    const g = c.getContext('2d'), u = px / 2.4, pts = shape();
+    g.translate(px / 2, px / 2);
+    if (soft && 'filter' in g) g.filter = `blur(${(px / 120).toFixed(2)}px)`;
+    const path = () => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x * u, y * u) : g.moveTo(x * u, y * u)); g.closePath(); };
+    const gr = g.createRadialGradient(u * .1, 0, u * .05, 0, 0, u);
+    gr.addColorStop(0, `hsl(24,6%,${L * .32}%)`);              // обугленная середина
+    gr.addColorStop(.45, `hsl(28,5%,${L * .62}%)`);
+    gr.addColorStop(.85, `hsl(32,7%,${L}%)`);
+    gr.addColorStop(1, `hsla(36,12%,${Math.min(94, L + 14)}%,.55)`); // тонкий светлый край
+    g.fillStyle = gr; path(); g.fill();
+    if (px >= 48) {   // прожилки, как на сгоревшей бумаге
+      g.globalAlpha = .35; g.strokeStyle = `hsl(25,5%,${L * .25}%)`; g.lineWidth = Math.max(.6, u * .03);
+      g.beginPath();
+      for (let k = 0; k < 3; k++) { const p = pts[(k * 4) % pts.length]; g.moveTo(0, 0); g.quadraticCurveTo(p[0] * u * .3, p[1] * u * .6, p[0] * u * .8, p[1] * u * .8); }
+      g.stroke();
+    }
+    return c;
+  }
+  const driftPool = Array.from({ length: 18 }, () => makeSprite(28, rnd(48, 82), false));
+  const glow = (() => {   // тёплое свечение тлеющей искры
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,190,110,.95)'); gr.addColorStop(.35, 'rgba(255,120,40,.55)'); gr.addColorStop(1, 'rgba(255,90,20,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return c;
+  })();
+
+  /* ---------- частицы ---------- */
+  const flakes = [], dust = [];
+  function spawn(toScreen, burst) {
+    const x = CX + rnd(-.5, .5) * TW * .9, y = CY + rnd(-.5, .5) * TH * .8;
+    const a = rnd(0, Math.PI * 2), sp = burst ? rnd(60, 260) : rnd(15, 70);
+    const f = {
+      x, y, ox: x - CX, oy: y - CY,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .7 - (burst ? 40 : 20),
+      s: rnd(2.2, small() ? 5 : 6.5), spr: driftPool[Math.random() * driftPool.length | 0], L: 60,
+      rot: rnd(0, 6.28), vr: rnd(-2.2, 2.2), ph: rnd(0, 6.28), vph: rnd(2, 5),
+      heat: Math.random() < .35 ? rnd(.5, 1) : 0, t: 0, life: rnd(3.5, 7.5), wob: rnd(0, 100),
+      scr: toScreen, z: 1, vz: rnd(.45, .75), st: 'fly', stuck: 0, hold: rnd(.8, 1.8), melt: rnd(3.5, 6)
+    };
+    if (toScreen) {   // летит в зрителя
+      const tx = rnd(.06, .94) * W, ty = rnd(.14, .9) * H;   // куда «прилипнет» — в любом месте первого экрана
+      f.dx = tx - x; f.dy = ty - y;
+      f.s = rnd(2.6, 4.2); f.L = rnd(62, 84); f.heat = 0; f.spr = makeSprite(Math.round(96 * dpr), f.L, true);
+    }
+    flakes.push(f);
+  }
+
+  function draw(f, x, y, size, alpha, squash, onGlass) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(f.rot); ctx.scale(1, squash);
+    const d = size * 2.4;
+    if (onGlass) {   // лёгкая тень — будто хлопья лежат на стекле
+      ctx.globalAlpha = alpha * .3;
+      ctx.drawImage(f.spr, -d / 2 + size * .05, -d / 2 + size * .14, d * 1.05, d * 1.05);
+    }
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(f.spr, -d / 2, -d / 2, d, d);
+    if (f.heat > .02) {
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f.heat * .9;
+      const gd = size * 3.2; ctx.drawImage(glow, -gd / 2, -gd / 2, gd, gd);
+    }
+    ctx.restore();
+  }
+
+  let last = 0, nextDrift = 0, nextScreen = 1.6, clock = 0, running = false, raf = 0;
+  function step(now) {
+    raf = 0;
+    if (!running) return;
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; clock += dt;
+    ctx.clearRect(0, 0, W, H);
+
+    nextDrift -= dt; nextScreen -= dt;
+    if (nextDrift <= 0) { spawn(false, false); nextDrift = rnd(.22, .45) * (small() ? 1.5 : 1); }
+    if (nextScreen <= 0) {
+      const onScreen = flakes.filter(f => f.scr).length;
+      if (onScreen < (small() ? 3 : 5)) spawn(true, false);
+      nextScreen = rnd(2.2, 4.2);
+    }
+
+    for (let i = flakes.length - 1; i >= 0; i--) {
+      const f = flakes[i]; f.t += dt; f.ph += f.vph * dt; f.rot += f.vr * dt;
+      f.heat = Math.max(0, f.heat - dt * .45);
+      const squash = .3 + .7 * Math.abs(Math.cos(f.ph));   // кувыркается в воздухе
+      if (!f.scr) {
+        const turb = Math.sin(clock * 1.3 + f.wob) * 18;
+        f.vx += (turb - f.vx * .9) * dt; f.vy += (14 - f.vy * .8) * dt;   // сопротивление воздуха, медленно оседает
+        f.x += f.vx * dt; f.y += f.vy * dt;
+        const k = f.t / f.life, a = k < .1 ? k / .1 : k > .6 ? Math.max(0, (1 - k) / .4) : 1;
+        draw(f, f.x, f.y, f.s, a * .9, squash, false);
+        if (k >= 1) flakes.splice(i, 1);
+        continue;
+      }
+      if (f.st === 'fly') {      // приближается к экрану, ускоряясь
+        f.vz += dt * .9; f.z = Math.max(0, f.z - f.vz * dt);
+        const p = 1 - f.z, k = 1 + p * p * (small() ? 6 : 8);
+        f.sx = CX + f.ox + f.dx * p * p + Math.sin(clock * 2 + f.wob) * 10 * p;
+        f.sy = CY + f.oy + f.dy * p * p;
+        draw(f, f.sx, f.sy, f.s * k, Math.min(1, f.t / .25) * .9, squash, false);
+        if (f.z <= 0) {
+          f.st = 'stuck'; f.size = f.s * k; f.sq = Math.max(.6, squash);
+          for (let j = 0; j < 5; j++) dust.push({ x: f.sx, y: f.sy, vx: rnd(-40, 40), vy: rnd(-30, 25), r: rnd(.6, 1.6), t: 0, life: rnd(.6, 1.2), L: f.L });
+        }
+        continue;
+      }
+      // на стекле: держится, потом растворяется — рассыпается в пыль и медленно сползает
+      f.stuck += dt;
+      const melt = Math.max(0, (f.stuck - f.hold) / f.melt);
+      if (melt > 0 && Math.random() < dt * 14 * (1 - melt * .6)) {
+        const ang = rnd(0, 6.28), rr = f.size * rnd(.3, .9);
+        dust.push({ x: f.sx + Math.cos(ang) * rr, y: f.sy + Math.sin(ang) * rr * f.sq, vx: rnd(-6, 6), vy: rnd(4, 16), r: rnd(.5, 1.4), t: 0, life: rnd(1.2, 2.6), L: f.L + 8 });
+      }
+      f.sy += dt * (2 + melt * 6);
+      const alpha = .72 * (1 - melt) * (1 - melt);
+      if (alpha <= .01) { flakes.splice(i, 1); continue; }
+      draw(f, f.sx, f.sy, f.size * (1 - melt * .35), alpha, f.sq, true);
+    }
+
+    for (let i = dust.length - 1; i >= 0; i--) {
+      const d = dust[i]; d.t += dt; d.vx *= .97; d.vy += 6 * dt;
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      const a = Math.max(0, 1 - d.t / d.life) * .7;
+      if (a <= 0) { dust.splice(i, 1); continue; }
+      ctx.fillStyle = `hsla(30,6%,${d.L}%,${a})`;
+      ctx.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2);
+    }
+    raf = requestAnimationFrame(step);
+  }
+
+  function start() { if (running) return; running = true; last = 0; if (!raf) raf = requestAnimationFrame(step); }
+  function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+
+  measure();
+  // вход: облако пепла разлетается от названия, несколько хлопьев сразу летят в зрителя
+  const n = small() ? 36 : 64;
+  for (let i = 0; i < n; i++) setTimeout(() => spawn(false, true), i * 18);
+  [250, 650, 1100, 1500, 2100].slice(0, small() ? 3 : 5).forEach(ms => setTimeout(() => spawn(true, false), ms));
+
+  let vis = true;
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; vis && !document.hidden ? start() : stop(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => { vis && !document.hidden ? start() : stop(); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(measure, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  start();
+})();

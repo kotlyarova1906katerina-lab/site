@@ -15,12 +15,12 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<title>Екатерина Котлярова — сайт автора, сериал «Осколки первой любви»</title>
-<meta name="description" content="Сайт автора Екатерины Котляровой: мини-сериал «Осколки первой любви», бесплатные книги и фрагменты в удобной читалке, игра, тест, раскраска и песни.">
-<meta property="og:title" content="Сайт автора Екатерины Котляровой — «Осколки первой любви»">
-<meta property="og:description" content="Сериал по книге, бесплатные книги в удобной читалке, игра с выборами, тест, раскраска и песни героев.">
+<title>Екатерина Котлярова — сайт автора, сериал «Пепел нашей любви»</title>
+<meta name="description" content="Сайт автора Екатерины Котляровой: сериал по роману «Пепел нашей любви», бесплатные книги и фрагменты в удобной читалке, игра, тест, раскраска и песни.">
+<meta property="og:title" content="Сайт автора Екатерины Котляровой — «Пепел нашей любви»">
+<meta property="og:description" content="Сериал по роману «Пепел нашей любви», бесплатные книги в удобной читалке, игра с выборами, тест, раскраска и песни героев.">
 
-<link rel="stylesheet" href="assets/style.css?v=20261025b">
+<link rel="stylesheet" href="assets/style.css?v=20261213a">
 <link rel="stylesheet" href="assets/wait.css?v=20261013a">
 <script src="assets/account.js?v=20261012g"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -37,24 +37,8 @@
 <main>
 <section class="hero"><div class="wrap hero-grid">
   <div class="hero-text">
-    <div class="eyebrow">Мини-сериал по книге</div>
-    <div class="title-shards">
-  <svg class="shards" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
-    <polygon class="sh sh-g" style="--d:0.00s" points="18,34 54,10 62,48"/>
-    <polygon class="sh sh-b" style="--d:0.45s" points="0,118 28,94 36,140 8,152"/>
-    <polygon class="sh sh-g" style="--d:0.90s" points="38,212 80,194 70,238"/>
-    <polygon class="sh sh-g" style="--d:1.35s" points="246,6 288,0 270,28"/>
-    <polygon class="sh sh-b" style="--d:1.80s" points="522,10 564,26 538,50"/>
-    <polygon class="sh sh-g" style="--d:2.25s" points="582,86 600,118 574,142"/>
-    <polygon class="sh sh-g" style="--d:2.70s" points="498,206 550,194 530,234"/>
-    <polygon class="sh sh-b" style="--d:3.15s" points="296,228 342,214 330,240"/>
-    <polygon class="sh sh-g" style="--d:3.60s" points="150,18 162,10 160,24"/>
-    <polygon class="sh sh-g" style="--d:4.05s" points="420,230 434,220 432,238"/>
-    <polygon class="sh sh-b" style="--d:4.50s" points="470,40 480,32 482,46"/>
-    <polygon class="sh sh-b" style="--d:4.95s" points="110,226 120,216 124,230"/>
-  </svg>
-  <h1 class="gold">Осколки <em>первой любви</em></h1>
-</div>
+    <div class="eyebrow">Сериал по роману</div>
+    <div class="title-ash"><h1 class="gold">Пепел <em>нашей любви</em></h1></div>
     <p class="dialog"><span>— Будешь играть роль моей девушки.</span><span>— Что?</span><span>— Ты. Будешь. Играть. Роль. Моей. Девушки.</span></p>
     <p class="muted">Аня переехала в другой город, чтобы сбежать от прошлого, и хотела быть незаметной. Но в первый же день привлекла внимание Артура Холодова — холодного, резкого и опасного.</p>
     <div class="btns"><a class="btn btn-main" href="serial/">Смотреть сериал</a><a class="btn btn-ghost" href="test/">Кто ты из героев?</a></div>
@@ -131,36 +115,10 @@
 <script src="assets/wait.js?v=20261022b" defer></script>
 <script src="data/predictions.js?v=20261017a"></script>
 <script src="assets/predict.js?v=20261017b"></script>
+<script src="assets/ash.js?v=20261213d" defer></script>
 <script>
 document.querySelectorAll("[data-link]").forEach(a => a.href = SITE[a.dataset.link]);
-/* вход: осколки собираются из центра названия и разлетаются по местам, мелкие искры улетают дальше */
-(function(){
-  const box = document.querySelector(".title-shards"); if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const svg = box.querySelector(".shards"), NS = "http://www.w3.org/2000/svg";
-  // центр взрыва — середина самого текста названия (строки могут быть разной ширины)
-  const rg = document.createRange(); rg.selectNodeContents(box.querySelector("h1"));
-  const rs = [...rg.getClientRects()], sb = svg.getBoundingClientRect(), bb = box.getBoundingClientRect();
-  const L = Math.min(...rs.map(r => r.left)), R = Math.max(...rs.map(r => r.right)), T = Math.min(...rs.map(r => r.top)), B = Math.max(...rs.map(r => r.bottom));
-  const mx = (L + R) / 2, my = (T + B) / 2;
-  const CX = (mx - sb.left) / sb.width * 600, CY = (my - sb.top) / sb.height * 240;
-  svg.querySelectorAll(".sh").forEach((p, i) => {
-    const b = p.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-    p.style.setProperty("--dx", (CX - cx) + "px"); p.style.setProperty("--dy", (CY - cy) + "px");
-    p.style.setProperty("--bd", (i * 0.03) + "s");
-  });
-  for (let i = 0; i < 22; i++) {
-    const a = Math.random() * Math.PI * 2, r = 220 + Math.random() * 260, s = 4 + Math.random() * 9;
-    const t = document.createElementNS(NS, "polygon");
-    t.setAttribute("points", `${CX},${CY - s} ${CX + s * .9},${CY + s * .6} ${CX - s * .7},${CY + s * .8}`);
-    t.setAttribute("class", "sh-p " + (i % 3 ? "sh-g" : "sh-b"));
-    t.style.setProperty("--tx", Math.cos(a) * r + "px"); t.style.setProperty("--ty", Math.sin(a) * r * .55 + "px");
-    t.style.setProperty("--rot", (Math.random() * 540 - 270) + "deg"); t.style.setProperty("--bd", (Math.random() * .15) + "s");
-    svg.appendChild(t);
-  }
-  const f = document.createElement("span"); f.className = "flash"; f.style.left = (mx - bb.left) + "px"; f.style.top = (my - bb.top) + "px"; box.appendChild(f);
-  box.classList.add("burst");
-  setTimeout(() => { f.remove(); svg.querySelectorAll(".sh-p").forEach(t => t.remove()); }, 1800);
-})();
+
 </script>
 </body>
 </html>
