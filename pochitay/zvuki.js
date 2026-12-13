@@ -64,7 +64,7 @@
   /* событие раз в min..max секунд */
   function every(l, key, t0, dt, min, max, fn) {
     l.next = l.next || {};
-    if (!l.next[key]) l.next[key] = t0 + Math.random() * min;
+    if (!l.next[key] || l.next[key] < t0 - 1) l.next[key] = t0 + Math.random() * min;   // после паузы не догоняем пропущенное
     while (l.next[key] < t0 + dt) { fn(l.next[key]); l.next[key] += min + Math.random() * (max - min); }
   }
   const pan = (dest, v) => { const p = ctx.createStereoPanner(); p.pan.value = v; p.connect(dest); return p; };
@@ -222,6 +222,215 @@
       });
     };
 
+    /* ── Новые звуки: гроза, ручей, Бася, снег, чайник, страницы, трамвай, мягкий шум ── */
+    const SRT = ctx.sampleRate, rr = (a, b) => a + R() * (b - a), any = a => a[R() * a.length | 0];
+    const flash = (t, near) => setTimeout(() => { try { dispatchEvent(new CustomEvent("zvuki-flash", { detail: { near } })); } catch (e) {} }, Math.max(0, (t - ctx.currentTime) * 1000));
+    /* у звуков с долгими сценами (чайник, трамвай) каждый круг идёт через свой регулятор:
+       если звук выключили и включили снова, старый круг тихо уходит, начинается новый */
+    function scene(l, t0) {
+      if (l.cur && t0 - (l.last || 0) > 1.2) { l.cur.gain.setTargetAtTime(0, t0, .3); l.cur = null; l.end = 0; }
+      l.last = t0;
+    }
+
+    /* Гроза: ливень, далёкие и близкие раскаты, вспышка молнии раньше грома */
+    const storm = L.storm = { gain: amp(0) };
+    chain(loop(W.pink, .85), filt("lowpass", 2400), amp(.5), storm.gain);
+    chain(loop(W.white, 1.05), filt("highpass", 900), filt("lowpass", 6500), amp(.12), storm.gain);
+    chain(loop(W.brown, .7), filt("lowpass", 160), amp(.25), storm.gain);
+    function thunder(t, near) {
+      const d = (near ? 5 : 7) + R() * 5, p = pan(storm.gain, rr(-.7, .7));
+      const s = loop(W.brown, 1, t), lp = filt("lowpass", near ? 1000 : 420, .5), g = ctx.createGain();
+      lp.frequency.setValueAtTime(near ? 1000 : 420, t); lp.frequency.exponentialRampToValueAtTime(near ? 150 : 110, t + d);
+      g.gain.setValueAtTime(0, t);
+      let x = t + (near ? .02 : rr(.4, 1.2)), lev = near ? 1.6 : .9;
+      g.gain.linearRampToValueAtTime(lev, x);
+      while (x < t + d) { x += rr(.15, .6); lev *= rr(.8, 1.02); g.gain.linearRampToValueAtTime(lev * rr(.4, 1.1), x); }   // раскат перекатывается
+      g.gain.linearRampToValueAtTime(0, t + d + .6);
+      chain(s, lp, g, p); s.stop(t + d + .7);
+      if (near) {                                    // треск близкого разряда
+        const c = loop(W.white, 1, t), bp = filt("bandpass", 1600, .6), cg = ctx.createGain();
+        cg.gain.setValueAtTime(0, t); cg.gain.linearRampToValueAtTime(.3, t + .008); cg.gain.exponentialRampToValueAtTime(.001, t + .8);
+        chain(c, bp, cg, p); c.stop(t + .9);
+      }
+    }
+    storm.tick = (t0, dt) => {
+      every(storm, "far", t0, dt, 14, 32, t => { flash(t, false); thunder(t + rr(1.5, 4), false); });
+      every(storm, "near", t0, dt, 40, 90, t => { flash(t, true); thunder(t + .12, true); });
+      for (let t = t0; t < t0 + dt; t += -Math.log(R()) / 30)
+        blip(storm, t, { f: 1500 + R() * 4500, q: 3 + R() * 5, peak: .04 + R() * .1, dur: .02 + R() * .04, pan: R() * 1.6 - .8 });
+    };
+
+    /* Ручей: журчание из множества пузырьков (тон, скользящий вверх) и шелест воды */
+    const brook = L.brook = { gain: amp(0) };
+    const bb = amp(.26); chain(loop(W.pink, 1.1), filt("bandpass", 1100, .5), bb, brook.gain);
+    chain(loop(W.white, .9), filt("highpass", 2500), filt("lowpass", 7000), amp(.05), brook.gain);
+    { const o = ctx.createOscillator(); o.frequency.value = .13; const d = amp(.1); o.connect(d).connect(bb.gain); o.start(); }
+    function bubble(dest, t, f0, a, p) {
+      const d = .025 + R() * .05;
+      tone(pan(dest, p), t, { f: [[0, f0], [d, f0 * rr(1.4, 2)]], env: [[.002, a], [d * .4, a * .5], [d, 0]] });
+    }
+    brook.tick = (t0, dt) => {
+      for (let t = t0; t < t0 + dt; t += -Math.log(R()) / 34) bubble(brook.gain, t, 350 * Math.pow(4.5, R()), .035 + R() * .1, rr(-.7, .7));
+    };
+
+    /* Бася мурчит: толчки ~25 раз в секунду, вдох тише и чуть выше, выдох громче */
+    const purr = L.purr = { gain: amp(0) };
+    {
+      const cyc = []; let s = .15;
+      while (s < 14) { const a = rr(1, 1.5), b = rr(1.3, 1.9), g = rr(.08, .2); cyc.push([s, s + a, .55, rr(26, 29)], [s + a + g, s + a + g + b, 1, rr(23, 26)]); s += a + b + g * 2; }
+      const n = Math.round(s * SRT), buf = ctx.createBuffer(1, n, SRT), d = buf.getChannelData(0);
+      let ph = 0, l1 = 0, l2 = 0, k = 0, pk = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / SRT; while (k < cyc.length - 1 && t > cyc[k][1]) k++;
+        const [a, b, lev, f] = cyc[k], env = t >= a && t <= b ? lev * Math.pow(Math.sin(Math.PI * (t - a) / (b - a)), .35) : 0;
+        ph += 2 * Math.PI * f / SRT;
+        const w = R() * 2 - 1; l1 += (w - l1) * .09; l2 += (l1 - l2) * .09;
+        d[i] = (l2 * 9 * Math.pow(Math.max(0, Math.sin(ph)), 5) + Math.sin(ph * 4) * .04 * Math.max(0, Math.sin(ph))) * env;
+        pk = Math.max(pk, Math.abs(d[i]));
+      }
+      for (let i = 0; i < n; i++) d[i] *= .8 / pk;
+      chain(loop(buf), filt("lowpass", 1100), filt("highpass", 55), amp(.75), purr.gain);
+    }
+
+    /* Шаги по снегу: хруст из сотен крошечных щелчков, шагаем и останавливаемся */
+    const snow = L.snow = { gain: amp(0), next: 0, walkEnd: 0, foot: 1 };
+    chain(loop(W.pink, .6), filt("bandpass", 450, .7), amp(.05), snow.gain);   // тихий зимний воздух
+    const CR = [0, 1, 2, 3, 4, 5].map(() => {
+      const n = SRT * .4 | 0, b = ctx.createBuffer(1, n, SRT), d = b.getChannelData(0);
+      for (let k = 0; k < 240; k++) {
+        const pos = Math.pow(R(), .8) * .3, i0 = pos * SRT | 0, len = (.0015 + R() * .006) * SRT | 0, a = (.2 + R() * .8) * Math.sin(Math.PI * Math.min(1, pos / .3) * .95 + .05);
+        let lp = 0; for (let j = 0; j < len && i0 + j < n; j++) { lp += (R() * 2 - 1 - lp) * .6; d[i0 + j] += lp * a * Math.exp(-j / (len * .35)); }
+      }
+      let lp = 0, pk = 0;
+      for (let i = 0; i < n; i++) { const t = i / SRT; lp += (R() * 2 - 1 - lp) * .05; d[i] += lp * 2.5 * (t < .3 ? Math.sin(Math.PI * t / .3) : 0); pk = Math.max(pk, Math.abs(d[i])); }
+      for (let i = 0; i < n; i++) d[i] *= .9 / pk;
+      return b;
+    });
+    snow.tick = (t0, dt) => {
+      if (!snow.next || snow.next < t0 - 1) { snow.next = t0 + .4; snow.walkEnd = t0 + rr(10, 22); }
+      while (snow.next < t0 + dt) {
+        const t = snow.next;
+        if (t > snow.walkEnd) { snow.next = t + rr(3, 9); snow.walkEnd = snow.next + rr(8, 22); continue; }
+        snow.foot = -snow.foot;
+        const s = ctx.createBufferSource(); s.buffer = any(CR); s.playbackRate.value = rr(.85, 1.15);
+        chain(s, filt("lowpass", rr(3500, 6000)), amp(rr(.55, .85)), pan(snow.gain, snow.foot * .18)); s.start(t);
+        snow.next = t + rr(.52, .64);
+      }
+    };
+
+    /* Чайник: щелчок, шипение нагрева, пузырьки, кипение, щелчок, чай в чашку и ложечка */
+    const kettle = L.kettle = { gain: amp(0) };
+    function kettleCycle(t) {
+      const cg = amp(1); cg.connect(kettle.gain); kettle.cur = cg;
+      const H = rr(40, 50), B = H + rr(18, 24), off = B, pour = off + rr(9, 13), end = pour + rr(18, 30);
+      blip({ gain: cg }, t, { type: "highpass", f: 1500, q: .7, peak: .35, dur: .015 });                 // щелчок кнопки
+      const hs = loop(W.white, 1, t), hb = filt("bandpass", 600, 1.2), hg = ctx.createGain();          // шипение нагрева
+      hb.frequency.setValueAtTime(500, t); hb.frequency.exponentialRampToValueAtTime(2600, t + H);
+      hg.gain.setValueAtTime(0, t); hg.gain.linearRampToValueAtTime(.1, t + H); hg.gain.setValueAtTime(.1, t + B); hg.gain.linearRampToValueAtTime(0, t + off + 4);
+      chain(hs, hb, hg, cg); hs.stop(t + off + 5);
+      const rs = loop(W.brown, 1, t), rl = filt("lowpass", 420), rg = ctx.createGain();                 // гул кипения
+      rg.gain.setValueAtTime(0, t); rg.gain.linearRampToValueAtTime(0, t + H * .7); rg.gain.linearRampToValueAtTime(.35, t + H + 4); rg.gain.setValueAtTime(.35, t + off); rg.gain.linearRampToValueAtTime(0, t + off + 6);
+      chain(rs, rl, rg, cg); rs.stop(t + off + 7);
+      blip({ gain: cg }, t + off, { type: "highpass", f: 1500, q: .7, peak: .35, dur: .015 });           // выключился
+      const ps = loop(W.pink, 1, t + pour), pb = filt("bandpass", 380, 2.5), pg = ctx.createGain();      // наливаем: тон поднимается, чашка наполняется
+      pb.frequency.setValueAtTime(380, t + pour); pb.frequency.exponentialRampToValueAtTime(1300, t + pour + 3.6);
+      pg.gain.setValueAtTime(0, t + pour); pg.gain.linearRampToValueAtTime(.4, t + pour + .3); pg.gain.setValueAtTime(.4, t + pour + 3.3); pg.gain.linearRampToValueAtTime(0, t + pour + 3.8);
+      chain(ps, pb, pg, cg); ps.stop(t + pour + 4);
+      for (let k = 0; k < 3 + (R() * 3 | 0); k++) {                                                    // ложечка о чашку
+        const s = t + pour + 5 + k * rr(.28, .42), f = rr(2900, 3500);
+        tone(cg, s, { f: [[0, f], [.5, f]], env: [[.002, .05], [.5, 0]] }); tone(cg, s, { f: [[0, f * 1.47], [.3, f * 1.47]], env: [[.002, .025], [.3, 0]] });
+      }
+      kettle.ph = { t, H, B, off, pour }; kettle.end = t + end;
+    }
+    kettle.tick = (t0, dt) => {
+      scene(kettle, t0);
+      if (!kettle.end || kettle.end < t0) kettleCycle(Math.max(t0 + .3, kettle.end || 0));
+      const p = kettle.ph, rate = x => x < p.H * .6 ? 0 : x < p.H ? 18 * (x - p.H * .6) / (p.H * .4) : x < p.off ? 55 : x < p.off + 6 ? 55 * (1 - (x - p.off) / 6) : 0;
+      for (let t = t0; t < t0 + dt; t += .01) if (R() < rate(t - p.t) * .01) bubble(kettle.cur || kettle.gain, t, 180 * Math.pow(4, R()), .015 + R() * .04, rr(-.3, .3));
+    };
+
+    /* Страницы и перо: перелистывание с шорохом, письмо пером словами и паузами */
+    const pages = L.pages = { gain: amp(0), w: 0, sesEnd: 0 };
+    chain(loop(W.brown, .6), filt("lowpass", 220), amp(.1), pages.gain);                              // тихая комната
+    function pageTurn(t) {
+      const d = rr(.55, .9), p = pan(pages.gain, rr(-.4, .4)), s = loop(W.pink, 1, t), bp = filt("bandpass", 1500, .9), g = ctx.createGain();
+      bp.frequency.setValueAtTime(1200, t); bp.frequency.linearRampToValueAtTime(rr(4000, 5600), t + d * .45); bp.frequency.linearRampToValueAtTime(1600, t + d);
+      g.gain.setValueAtTime(0, t);
+      const n = 3 + (R() * 3 | 0);
+      for (let k = 0; k < n; k++) { const a = t + d * k / n; g.gain.linearRampToValueAtTime(rr(1.5, 2.6) * Math.sin(Math.PI * (k + .5) / n), a + d / n * .5); g.gain.linearRampToValueAtTime(.35, a + d / n); }
+      g.gain.linearRampToValueAtTime(0, t + d + .05);
+      chain(s, bp, g, p); s.stop(t + d + .1);
+      blip(pages, t + d, { type: "lowpass", f: 450, q: .7, peak: .7, dur: .07 });                         // страница легла
+    }
+    function stroke(t, d) {
+      const f = rr(3000, 5500), s = loop(W.white, 1, t), bp = filt("bandpass", f, rr(2, 5)), g = ctx.createGain();
+      bp.frequency.setValueAtTime(f, t); bp.frequency.linearRampToValueAtTime(f * rr(.8, 1.2), t + d);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(rr(.4, .6), t + .012);
+      for (let x = t + .04; x < t + d - .02; x += rr(.03, .07)) g.gain.linearRampToValueAtTime(rr(.15, .55), x);   // нажим пера то сильнее, то слабее
+      g.gain.linearRampToValueAtTime(0, t + d);
+      chain(s, bp, g, pan(pages.gain, .15)); s.stop(t + d + .05);
+    }
+    pages.tick = (t0, dt) => {
+      every(pages, "turn", t0, dt, 14, 35, pageTurn);
+      if (!pages.w || pages.w < t0 - 1) { pages.w = t0 + rr(1, 3); pages.sesEnd = pages.w + rr(4, 9); }
+      while (pages.w < t0 + dt) {
+        let t = pages.w;
+        if (t > pages.sesEnd) { pages.w = t + rr(5, 14); pages.sesEnd = pages.w + rr(4, 9); continue; }
+        for (let k = 0, n = 3 + (R() * 6 | 0); k < n; k++) { const d = rr(.08, .35); stroke(t, d); t += d + rr(.04, .14); }   // одно «слово»
+        pages.w = t + rr(.2, .6);
+      }
+    };
+
+    /* Осенний трамвай: остановка, двери, звонок, разгон, стук колёс на стыках, торможение */
+    const tram = L.tram = { gain: amp(0) };
+    function tramCycle(t) {
+      const cg = amp(1); cg.connect(tram.gain); tram.cur = cg;
+      const dep = t + rr(8, 11), acc = dep + rr(9, 12), brk = acc + rr(22, 45), end = brk + rr(8, 10);
+      const v = x => x < dep ? 0 : x < acc ? .5 - .5 * Math.cos(Math.PI * (x - dep) / (acc - dep)) : x < brk ? 1 : x < end ? .5 + .5 * Math.cos(Math.PI * (x - brk) / (end - brk)) : 0;
+      const dv = x => Math.abs(v(x + .2) - v(x - .2)) / .4;
+      const ms = ctx.createOscillator(), m2 = ctx.createOscillator(), mb = filt("bandpass", 500, 1.2), mg = ctx.createGain();   // тяговый мотор
+      ms.type = "sawtooth"; m2.type = "triangle";
+      const rs = loop(W.brown, 1, t), rl = filt("lowpass", 120), rg = ctx.createGain();                 // гул вагона
+      const ws = loop(W.pink, 1, t), wb = filt("bandpass", 2400, .8), wg = ctx.createGain();            // шорох колёс
+      for (let x = t; x <= end + .5; x += .25) {
+        const s = v(x), a = dv(x);
+        ms.frequency.linearRampToValueAtTime(70 + 280 * s, x); m2.frequency.linearRampToValueAtTime(140 + 560 * s, x);
+        mg.gain.linearRampToValueAtTime(.006 + .05 * Math.min(1, a * 6) * (.3 + s) + .006 * s, x);
+        rl.frequency.linearRampToValueAtTime(110 + 260 * s, x); rg.gain.linearRampToValueAtTime(.22 + .45 * s, x);
+        wg.gain.linearRampToValueAtTime(.05 * s, x);
+      }
+      chain(ms, mb, mg, cg); m2.connect(mb); ms.start(t); m2.start(t); ms.stop(end + 1); m2.stop(end + 1);
+      chain(rs, rl, rg, cg); rs.stop(end + 1); chain(ws, wb, wg, cg); ws.stop(end + 1);
+      const door = x => {                                                                               // двери: шипение и стук
+        const s = loop(W.white, 1, x), bp = filt("bandpass", 2600, .9), g = ctx.createGain();
+        g.gain.setValueAtTime(0, x); g.gain.linearRampToValueAtTime(.16, x + .05); g.gain.exponentialRampToValueAtTime(.001, x + 1);
+        chain(s, bp, g, cg); s.stop(x + 1.1); blip({ gain: cg }, x + .9, { type: "lowpass", f: 300, q: 1, peak: .5, dur: .12 });
+      };
+      door(t + .6); door(dep - 2.6);
+      [0, .38].forEach(o => [[1850, .07], [2790, .035], [4100, .015]].forEach(([f, a]) => tone(cg, dep - 1.1 + o, { f: [[0, f], [1.3, f]], env: [[.003, a], [1.3, 0]] })));   // звонок «дзинь-дзинь»
+      if (R() < .6) { const s = acc + rr(3, 12), f = rr(2600, 3200);                                   // колёса поют на повороте
+        tone(pan(cg, .3), s, { f: [[0, f], [.6, f * 1.03], [1.2, f * .98], [1.9, f * 1.02], [2.6, f]], env: [[.5, .012], [2, .012], [2.6, 0]] }); }
+      tram.v = v; tram.end = end; tram.joint = dep + 2;
+    }
+    tram.tick = (t0, dt) => {
+      scene(tram, t0);
+      if (!tram.end || tram.end < t0) { tramCycle(Math.max(t0 + .3, tram.end || 0)); }
+      while (tram.joint < t0 + dt) {                                                                    // стыки рельсов: «ту-дух»
+        const t = tram.joint, s = tram.v(t);
+        if (s > .15) {
+          const gap = clampN(.11 / s, .09, .5);
+          [0, gap].forEach((o, k) => { blip({ gain: tram.cur || tram.gain }, t + o, { type: "lowpass", f: 520, q: 1.2, peak: .35 * s + .1, dur: .09 }); blip({ gain: tram.cur || tram.gain }, t + o, { type: "highpass", f: 2500, q: .7, peak: .05 * s, dur: .02, pan: k ? .2 : -.2 }); });
+        }
+        tram.joint = t + (s > .15 ? clampN(1.5 / s, 1.4, 4) : .5);
+      }
+    };
+    const clampN = (x, a, b) => Math.max(a, Math.min(b, x));
+
+    /* Мягкий шум: ровный тёмный (коричневый) шум, помогает сосредоточиться и уснуть */
+    const brown = L.brown = { gain: amp(0) };
+    chain(loop(W.brown, 1), filt("lowpass", 650), filt("highpass", 30), amp(.42), brown.gain);
+    chain(loop(W.pink, .6), filt("lowpass", 380), amp(.25), brown.gain);
+
     /* ── Музыка: сочиняется на ходу, каждый раз немного по-новому ── */
     const hz = m => 440 * Math.pow(2, (m - 69) / 12);
     const hallIR = ctx.createBuffer(2, ctx.sampleRate * 3.2, ctx.sampleRate);
@@ -315,6 +524,7 @@
       return l.on;
     },
     volume(v) { vol = v; if (master) master.gain.setTargetAtTime(v, ctx.currentTime, .1); },
-    isOn: name => !!(L[name] && L[name].on)
+    isOn: name => !!(L[name] && L[name].on),
+    _L: L
   };
 })();
