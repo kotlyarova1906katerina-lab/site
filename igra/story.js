@@ -107,7 +107,14 @@ window.GAME = {
     window: { src: "img/v2/cg_window.webp", ready: false, ch: 2, title: "Тёмное окно напротив" },
     container: { src: "img/v2/cg_container.webp", ready: false, ch: 1, title: "Приятного аппетита, Лика" },
     puppy:  { src: "img/v2/cg_puppy.webp", ready: false, ch: 4, title: "Не оглядывайся" },
-    road:   { src: "img/v2/cg_road.webp", ready: false,   ch: 5, title: "Своя дорога" }
+    road:   { src: "img/v2/cg_road.webp", ready: false,   ch: 5, title: "Своя дорога" },
+    push:   { src: "img/v2/cg_push.webp", ready: false,   ch: 2, title: "«Пожалеешь»" },
+    stand:  { src: "img/v2/cg_stand.webp", ready: false,  ch: 3, title: "«Сама бросила — сама и чини»" },
+    cookie: { src: "img/v2/cg_cookie.webp", ready: false, ch: 3, title: "Самое вкусное печенье" },
+    mirror: { src: "img/v2/cg_mirror.webp", ready: false, ch: 3, title: "Очень удобная" },
+    torch:  { src: "img/v2/cg_torch.webp", ready: false,  ch: 4, title: "«Ты чей?»" },
+    leash:  { src: "img/v2/cg_leash.webp", ready: false,  ch: 4, title: "Бася тянет к нему" },
+    grey:   { src: "img/v2/cg_grey.webp", ready: false,   ch: 5, title: "Серая" }
   },
 
   scenes: {
