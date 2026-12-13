@@ -295,6 +295,11 @@
 .next-ch .ending{font-family:var(--display);font-size:19px}
 .next-ch .cd{font:400 26px var(--display);color:var(--gold2);font-variant-numeric:tabular-nums}
 .endscr .btns .btn{flex:1 1 100%}
+.end-clip{position:relative;align-self:center;width:min(100%,340px);aspect-ratio:9/16;border-radius:4px 22px 4px 22px;overflow:hidden;border:1px solid rgba(233,194,122,.45);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 18px 50px rgba(0,0,0,.55),0 0 40px rgba(233,194,122,.12);flex:none}
+.end-clip video{width:100%;height:100%;object-fit:cover;display:block;background:#0b1017}
+.end-clip .clip-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(6,9,14,.85));font:400 17px var(--display);color:var(--gold2);text-align:center}
+.clip-again{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(233,194,122,.6);background:rgba(6,9,14,.6);color:var(--gold2);font-size:20px;cursor:pointer}
+.cg-view video{max-width:100%;max-height:100%;display:block}
 
 @media (prefers-reduced-motion:reduce){.box.think .box-bg::after,.box.speak .box-bg::after,.box.speak .txt{animation:none}.spr,.opt,.box,.bg,.titlecard,.tc-num,.flyshard,.crack{transition:none;animation:none}}
 </style>
@@ -562,6 +567,8 @@ const V2BG = { class: 'bg_class', corridor: 'bg_corridor', yard: 'bg_yard', alle
 Object.entries(V2BG).forEach(([k, f]) => { G.backgrounds[k] = `img/v2/${f}.webp`; });
 // новые сцены на весь экран (img/v2/cg_*.webp): включаются, как только картинка готова
 const V2CG = ['chin', 'locker', 'alley', 'mine', 'wall', 'door', 'bus', 'brake', 'fingers', 'hug', 'heart', 'support', 'sick', 'pinky', 'window', 'road', 'puppy', 'container'];
+// короткие ролики (без звука) к сценам: показываются в конце главы, если сцену видели в этом прохождении, и в галерее
+const CLIPS = { chin: 'img/v2/clip_chin.mp4' };
 V2CG.forEach(k => { const c = (G.cgs || {})[k]; if (c) { c.src = `img/v2/cg_${k}.webp`; c.ready = true; } });
 // гардероб превью: все новые образы по главам, с вариантами внутри глав (шапки, пуховик, последний звонок)
 const V2LIST = {
@@ -819,6 +826,7 @@ function setCg(name, instant) {
   const el = $('cg');
   if (!name) { S.cg = null; el.classList.remove('on'); return; }
   S.cg = name; S.cgNode = S.node;
+  if (CLIPS[name]) { S.cgRun = S.cgRun || []; if (!S.cgRun.includes(name)) S.cgRun.push(name); }
   cgLoad(name, c => {
     if (S.cg !== name) return;
     el.style.backgroundImage = `url(${c.src})`;
@@ -836,7 +844,7 @@ function renderScenes() {
     const open = seen.includes(name), b = document.createElement('button');
     b.className = 'cg-card' + (open ? '' : ' locked'); b.type = 'button';
     b.innerHTML = `<img src="${c.src}" alt="" loading="lazy"><span>${open ? c.title : 'Ещё не открыта'}<small>Глава ${c.ch}</small></span>`;
-    if (open) b.onclick = () => { const v = document.createElement('div'); v.className = 'cg-view'; v.innerHTML = `<img src="${c.src}" alt="${c.title}">`; v.onclick = () => v.remove(); document.body.appendChild(v); };
+    if (open) b.onclick = () => { const v = document.createElement('div'); v.className = 'cg-view'; v.innerHTML = CLIPS[name] ? `<video src="${CLIPS[name]}" poster="${c.src}" muted autoplay loop playsinline></video>` : `<img src="${c.src}" alt="${c.title}">`; v.onclick = () => v.remove(); document.body.appendChild(v); };
     grid.appendChild(b); $('scenes').hidden = false;
   }));
 }
@@ -1082,8 +1090,11 @@ function endChapter() {
   let nextHtml = '';
   if (nxt && nxtOpen) nextHtml = `<div class="next-ch"><div class="eyebrow">Уже доступна</div><div class="ending">Глава ${nxt.n}. ${nxt.title}</div><button class="btn btn-gold" id="goNext">Играть дальше</button></div>`;
   else if (nxt) nextHtml = `<div class="next-ch"><div class="eyebrow">Глава ${nxt.n}. ${nxt.title}</div>${nxt.opens ? `<div class="cd" data-cd="${opensAt(nxt)}">${countdown(opensAt(nxt) - Date.now())}</div><div class="muted" style="font-size:14px">Откроется ${dateRu(nxt)}. Твои осколки сохранятся, и глава их вспомнит. А пока — собирай пепел каждый день.</div>` : '<div class="muted">Скоро</div>'}<a class="btn btn-gold" href="${tg}" target="_blank" rel="noopener">Узнать первой в Telegram</a></div>`;
+  const clipName = (S.cgRun || []).slice().reverse().find(n => CLIPS[n]), clipCg = clipName && (G.cgs || {})[clipName];
+  const clipHtml = clipName ? `<div class="end-clip"><video id="endClip" src="${CLIPS[clipName]}" poster="${clipCg ? clipCg.src : ''}" muted autoplay playsinline preload="auto"></video><button class="clip-again" id="clipAgain" type="button" aria-label="Повторить" hidden>↻</button>${clipCg ? `<div class="clip-cap">${clipCg.title}</div>` : ''}</div>` : '';
   const e = $('endscr');
   e.innerHTML = `<div class="end-top"><div class="eyebrow">Конец главы ${S.ch}</div><h2>${c.title}</h2></div>
+    ${clipHtml}
     <div class="vitrage">${heartSvg(cells, cells.map((_, i) => picks[i] ? COLORS[picks[i].c] : null), 'end')}</div>
     ${S.ending ? `<div class="ending-card"><div class="muted small">Твоя концовка</div><div class="ending">«${S.ending}»</div><div class="muted small">Открыто концовок: ${got.length} из ${total}</div></div>` : ''}
     ${picks.length ? `<div class="mems"><div class="eyebrow">Осколки этой главы</div><ul>${picks.map(p => `<li style="--c:${COLORS[p.c] || COLORS.none}">${p.n}</li>`).join('')}</ul></div>` : ''}
@@ -1092,6 +1103,13 @@ function endChapter() {
     <div class="btns"><button class="btn btn-ghost" id="again">Пройти главу по-другому</button><button class="btn btn-ghost" id="toMenu">В меню</button></div>`;
   e.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => e.querySelectorAll('[data-w]').forEach(i => i.style.width = i.dataset.w + '%')));
+  const vc = $('endClip');
+  if (vc) {
+    const again = $('clipAgain');
+    vc.onended = () => { again.hidden = false; };
+    again.onclick = () => { again.hidden = true; vc.currentTime = 0; vc.play().catch(() => {}); };
+    vc.play().catch(() => { again.hidden = false; });
+  }
   $('again').onclick = () => startChapter(S.ch, true);   // с отношениями, какими они были в начале главы
   $('toMenu').onclick = exitGame;
   if ($('goNext')) $('goNext').onclick = () => startChapter(nxt.n, true);
