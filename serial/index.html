@@ -40,8 +40,13 @@
 .pup .qok{position:absolute;top:0;right:2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--body);background:#5cc27a;color:#0d1219;box-shadow:0 0 0 2px var(--night)}
 .pup .qok.gold{background:var(--gold,#e9c27a)}
 .quiz-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.quiz-row[hidden]{display:none}
 .quiz-row .muted{font-size:14px}
 .know{font-size:14px;color:var(--mist)}.know b{color:var(--frost)}
+.season+.season{margin-top:18px}
+.season-h{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}
+.season-h b{font:600 16px var(--body);color:var(--frost)}
+.season-h span{font-size:13px;color:var(--mist)}
 </style>
 <script src="../assets/account.js?v=20261012g"></script>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -70,7 +75,7 @@
       <a class="muted" id="ep-vk" href="#" target="_blank" rel="noopener">Открыть эту серию в ВК</a>
       <div class="eyebrow" style="margin-top:12px">Все серии</div>
       <div class="know" id="know" hidden></div>
-      <div class="ep-grid" id="grid"></div>
+      <div id="seasons"></div>
       <p class="muted">Новые серии выходят по понедельникам и четвергам.</p>
       <div class="btns"><a class="btn btn-ghost" data-link="vkChannel" href="#" target="_blank" rel="noopener">Подписаться на канал</a><a class="btn btn-ghost" href="../test/">Кто ты из героев?</a></div>
     </div>
@@ -81,53 +86,62 @@
 <footer><div class="wrap">© Екатерина Котлярова. Видео создано с помощью нейросетей по мотивам книги.</div></footer>
 
 <script src="../assets/site.js?v=20261025"></script>
-<script src="../data/episodes.js?v=20261113"></script>
+<script src="../data/episodes.js?v=20261213b"></script>
 <script src="../assets/gems.js?v=20261018a"></script>
 <script src="../data/quiz.js?v=20261027"></script>
 <script src="../assets/quiz.js?v=20261017"></script>
 <script>
 document.querySelectorAll("[data-link]").forEach(a => a.href = SITE[a.dataset.link]);
-const grid = document.getElementById("grid"), player = document.getElementById("player");
-const total = EPISODES.length;
-const qmark = n => { const r = window.QUIZ && QUIZ.result(n); return r ? `<span class="qok${r.best >= 5 ? " gold" : ""}" title="Викторина: ${r.best} из 5">✓</span>` : ""; };
+const player = document.getElementById("player"), seasonsBox = document.getElementById("seasons");
+/* все серии подряд: 1 сезон, потом 2-й. Ключ серии в адресе: 1 сезон — «#5» (как раньше), 2 сезон — «#2-5» */
+const keyOf = e => e.s === 1 ? String(e.n) : e.s + "-" + e.n;
+const ALL = SEASONS.flatMap(S => S.eps.map(e => Object.assign({}, e, { s: S.s, st: S.title, key: keyOf({ s: S.s, n: e.n }) })));
+const total = ALL.length;
+const qmark = e => { const r = e.s === 1 && window.QUIZ && QUIZ.result(e.n); return r ? `<span class="qok${r.best >= 5 ? " gold" : ""}" title="Викторина: ${r.best} из 5">✓</span>` : ""; };
 /* Бася — рыжий щенок из книги; номер серии у неё на жетоне */
 const basya = (n, soon) => `<img src="basya.webp" alt="" width="220" height="220" loading="lazy"><b>${n}</b>${soon ? "<i>скоро</i>" : ""}`;
-grid.innerHTML = EPISODES.map(e => `<a class="pup" href="#${e.n}" data-n="${e.n}" aria-label="Серия ${e.n}">${basya(e.n)}${qmark(e.n)}</a>`).join("")
-  + `<span class="pup soon" aria-label="Серия ${EPISODES[total - 1].n + 1} скоро">${basya(EPISODES[total - 1].n + 1, true)}</span>`;
-function show(n){
-  let i = EPISODES.findIndex(x => x.n === n); if (i < 0) i = n > EPISODES[total - 1].n ? total - 1 : Math.max(0, EPISODES.findIndex(x => x.n > n)); const e = EPISODES[i];
+seasonsBox.innerHTML = SEASONS.map(S => {
+  const last = S.eps.length ? S.eps[S.eps.length - 1].n : 0;
+  const pups = S.eps.map(e => { const x = ALL.find(y => y.s === S.s && y.n === e.n);
+    return `<a class="pup" href="#${x.key}" data-k="${x.key}" aria-label="${S.title}, серия ${e.n}">${basya(e.n)}${qmark(x)}</a>`; }).join("");
+  const soon = S.eps.length < S.total ? `<span class="pup soon" aria-label="${S.title}, серия ${last + 1} скоро">${basya(last + 1, true)}</span>` : "";
+  return `<div class="season"><div class="season-h"><b>${S.title}</b><span>${S.eps.length} из ${S.total}</span></div><div class="ep-grid">${pups}${soon}</div></div>`;
+}).join("");
+const find = k => { let i = ALL.findIndex(x => x.key === k); return i < 0 ? 0 : i; };
+function show(k){
+  const i = find(k), e = ALL[i];
   renderEpisode(player, e, "../");
-  document.getElementById("ep-title").textContent = "Серия " + e.n;
+  document.getElementById("ep-title").textContent = e.st + " · Серия " + e.n;
   document.getElementById("ep-vk").href = vkLink(e.clip);
-  grid.querySelectorAll("a.pup").forEach(a => { const on = a.dataset.n == e.n; a.setAttribute("aria-current", on ? "true" : "false"); });
-  document.getElementById("prev").disabled = i === 0;
-  document.getElementById("next").disabled = i === total - 1;
+  seasonsBox.querySelectorAll("a.pup").forEach(a => a.setAttribute("aria-current", a.dataset.k === e.key ? "true" : "false"));
   document.getElementById("prev").style.visibility = i === 0 ? "hidden" : "visible";
   document.getElementById("next").style.visibility = i === total - 1 ? "hidden" : "visible";
-  document.title = "Серия " + e.n + " — «Осколки первой любви»";
-  quizUi(e.n);
+  document.getElementById("prev").disabled = i === 0;
+  document.getElementById("next").disabled = i === total - 1;
+  document.title = "Серия " + e.n + " · " + e.st + " — «Пепел нашей любви»";
+  quizUi(e);
 }
-/* викторина по серии */
-function quizUi(n){
+/* викторина по серии — есть только у 1 сезона */
+function quizUi(e){
   const Q = window.QUIZ, row = document.getElementById("quizRow");
-  if (!Q || !Q.has(n)) { row.hidden = true; return; }
-  row.hidden = false; const r = Q.result(n);
+  if (!Q || e.s !== 1 || !Q.has(e.n)) { row.hidden = true; return; }
+  const n = e.n; row.hidden = false; const r = Q.result(n);
   document.getElementById("quizBtn").textContent = r ? "Пройти викторину ещё раз" : "Викторина по серии";
   document.getElementById("quizBtn").onclick = () => Q.open(n);
   document.getElementById("quizState").textContent = r ? `Лучший результат: ${r.best} из 5` : "5 вопросов · до 5 💎";
   const k = document.getElementById("know"), pct = Q.knowPct();
-  k.hidden = !Q.list().some(x => Q.result(x)); k.innerHTML = `Ты знаешь сериал на <b>${pct}%</b> · ✓ — викторина пройдена`;
+  k.hidden = !Q.list().some(x => Q.result(x)); k.innerHTML = `Ты знаешь 1 сезон на <b>${pct}%</b> · ✓ — викторина пройдена`;
 }
+const cur = () => decodeURIComponent(location.hash.slice(1)) || "1";
 if (window.QUIZ) {
-  QUIZ.onChange(n => { const a = grid.querySelector(`a.pup[data-n="${n}"]`); if (a) { const o = a.querySelector(".qok"); if (o) o.remove(); a.insertAdjacentHTML("beforeend", qmark(n)); } quizUi(cur()); });
+  QUIZ.onChange(n => { const a = seasonsBox.querySelector(`a.pup[data-k="${n}"]`); if (a) { const o = a.querySelector(".qok"); if (o) o.remove(); a.insertAdjacentHTML("beforeend", qmark({ s: 1, n })); } quizUi(ALL[find(cur())]); });
   QUIZ.onNext = k => { location.hash = k; setTimeout(() => QUIZ.open(k), 350); };
 }
-const cur = () => parseInt(location.hash.slice(1)) || 1;
 window.addEventListener("hashchange", () => { show(cur()); player.scrollIntoView({behavior:"smooth", block:"start"}); });
-document.getElementById("prev").onclick = () => { const i = EPISODES.findIndex(x => x.n === cur()); if (i > 0) location.hash = EPISODES[i - 1].n; };
-document.getElementById("next").onclick = () => { const i = EPISODES.findIndex(x => x.n === cur()); if (i < total - 1) location.hash = EPISODES[i + 1].n; };
+document.getElementById("prev").onclick = () => { const i = find(cur()); if (i > 0) location.hash = ALL[i - 1].key; };
+document.getElementById("next").onclick = () => { const i = find(cur()); if (i < total - 1) location.hash = ALL[i + 1].key; };
 show(cur());
-{ const q = +new URLSearchParams(location.search).get("quiz"); if (q && window.QUIZ && QUIZ.has(q)) { if (cur() !== q) location.hash = q; setTimeout(() => QUIZ.open(q), 400); } }
+{ const q = +new URLSearchParams(location.search).get("quiz"); if (q && window.QUIZ && QUIZ.has(q)) { if (cur() !== String(q)) location.hash = q; setTimeout(() => QUIZ.open(q), 400); } }
 </script>
 </body>
 </html>
