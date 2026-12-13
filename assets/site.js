@@ -8,6 +8,8 @@ window.SITE = {
   instagram: "https://www.instagram.com/katekotlyarovaauthor",
   litnet: "https://litnet.com/ru/ekaterina-kotlyarova-u3917137",
   chitaiGorod: "https://www.chitai-gorod.ru/product/pepel-nasej-lubvi-3190388", /* «Пепел нашей любви» в Читай-городе */
+  book24: "https://book24.ru/product/pepel-nasej-lubvi-9017756/",
+  bookvoed: "https://www.bookvoed.ru/product/pepel-nasej-lubvi-9017756",
   chitaiGorodAuthor: "https://www.chitai-gorod.ru/author/kotlarova-ekaterina-30141754",
   preorder: "https://www.chitai-gorod.ru/product/pepel-nasej-lubvi-3190388", /* предзаказ бумажной книги */
   /* База для счётчика «Жду книгу» (Supabase, проект oskolki). Ключ publishable — открытый, так и задумано. */
