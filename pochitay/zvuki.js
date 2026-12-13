@@ -282,6 +282,9 @@
       every(calm, "chime", t0, dt, 3, 9, t => { const n = 1 + (R() * 3 | 0); for (let i = 0; i < n; i++) keyNote(cOut, t + i * (.6 + R() * .5), D_PENTA[3 + (R() * 6 | 0)], .18 + R() * .1, 4); });
     };
 
+    /* музыка на живых инструментах (muzyka.js) добавляет свои слои */
+    (window.ZVUKI_MUS || []).forEach(f => { try { f({ ctx, L, amp, filt, chain, pan, loop, W, R, hz, hall }); } catch (e) { console.error(e); } });
+
     master = amp(vol);
     const comp = ctx.createDynamicsCompressor();
     Object.values(L).forEach(l => l.gain.connect(master));
