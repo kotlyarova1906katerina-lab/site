@@ -39,7 +39,8 @@
     mskDay
   };
   /* окно ежедневного подарка — одно на все игры. Показывается, если сегодня подарок ещё не забран. */
-  const css = `.gm-ov{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(5,8,12,.72);backdrop-filter:blur(4px)}
+  const css = `.gm-ov{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;padding:16px;background:rgba(5,8,12,.72);backdrop-filter:blur(4px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.gm-ov>.gm-box{margin:auto 0;flex-shrink:0}
 .gm-box{width:min(420px,100%);background:linear-gradient(165deg,#1f2733,#151d27);border:1px solid rgba(233,194,122,.45);border-radius:22px;padding:26px 22px;text-align:center;display:flex;flex-direction:column;gap:12px;color:var(--frost,#e8eef4);font-family:var(--body,system-ui)}
 .gm-box h2{margin:0;font:400 28px var(--display,Georgia)}
 .gm-box .gm-big{font:700 40px var(--body,system-ui);color:#e9c27a}

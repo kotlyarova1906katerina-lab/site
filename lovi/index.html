@@ -70,7 +70,10 @@ body{background:var(--night)}
 @keyframes jolt{25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
 
 /* заставка и итог */
-.lv-ov{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:rgba(5,8,12,.55);backdrop-filter:blur(3px);cursor:default}
+.lv-ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;padding:18px;background:rgba(5,8,12,.55);backdrop-filter:blur(3px);cursor:default;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+/* правила длиннее поля на маленьких экранах: окно прокручивается, кнопка «Играть» всегда достижима */
+.lv-ov .lv-box{margin:auto 0;flex-shrink:0}
+.lv-ov[hidden]{display:none}
 .lv-box{width:min(380px,100%);background:linear-gradient(165deg,rgba(31,39,51,.96),rgba(21,29,39,.96));border:1px solid rgba(233,194,122,.45);border-radius:22px;padding:22px 20px;text-align:center;display:flex;flex-direction:column;gap:10px}
 .lv-box h2{font-size:26px}
 .lv-box p{margin:0;color:var(--mist)}
@@ -130,7 +133,7 @@ body{background:var(--night)}
   <p class="lv-note">Кристаллы общие для всех игр сайта. <a href="../igry/">Все игры</a></p>
 </main>
 
-<script src="../assets/gems.js?v=20261018a"></script>
+<script src="../assets/gems.js?v=20261214a"></script>
 <script>
 (function () {
   const KEY = "oskolki-lovi", PER_GEM = 20, MAX_GEMS = 10;
