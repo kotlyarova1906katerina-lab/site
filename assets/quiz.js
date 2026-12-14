@@ -71,16 +71,16 @@
     const bindClose = () => box.querySelector(".qz-x").onclick = close;
 
     function ask() {
-      const item = Q[i], opts = shuffle(item.a.map((t, k) => ({ t, ok: k === 0 })));
+      const item = Q[i], opts = shuffle(item.a.map((t, k) => ({ t, ok: item.any ? true : k === 0 }))); // any: вопрос-мнение, засчитывается любой ответ
       box.innerHTML = head() + `<div class="qz-q">${esc(item.q)}</div><div class="qz-opts">${opts.map((o, k) => `<button class="qz-opt" data-k="${k}">${esc(o.t)}</button>`).join("")}</div>`;
       bindClose();
       box.querySelectorAll(".qz-opt").forEach(b => b.onclick = () => {
         const o = opts[+b.dataset.k]; if (o.ok) score++; marks[i] = o.ok ? "ok" : "no";
-        box.querySelectorAll(".qz-opt").forEach((x, k) => { x.disabled = true; if (opts[k].ok) x.classList.add("ok"); });
+        box.querySelectorAll(".qz-opt").forEach((x, k) => { x.disabled = true; if (item.any ? x === b : opts[k].ok) x.classList.add("ok"); });
         if (!o.ok) b.classList.add("no");
         box.querySelector(".qz-dots").outerHTML = `<div class="qz-dots">${marks.map((m, k) => `<i class="${m || (k === i ? "now" : "")}"></i>`).join("")}</div>`;
         const last = i === Q.length - 1;
-        box.insertAdjacentHTML("beforeend", `<p class="qz-why"><b>${o.ok ? "Верно!" : "Не совсем."}</b> ${esc(item.why || "")}</p>
+        box.insertAdjacentHTML("beforeend", `<p class="qz-why"><b>${item.any ? "Интересное мнение!" : o.ok ? "Верно!" : "Не совсем."}</b> ${esc(item.why || "")}</p>
           <div class="qz-act"><button class="btn btn-main qz-next">${last ? "Результат" : "Дальше →"}</button></div>`);
         box.querySelector(".qz-next").onclick = () => { i++; i < Q.length ? ask() : finish(); };
         box.querySelector(".qz-next").focus({ preventScroll: true });
