@@ -176,7 +176,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--mist);fon
 .covers-fan a{display:block;width:clamp(78px,15vw,128px);margin-left:-26px;border-radius:8px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.5);transform:rotate(var(--r)) translateY(var(--y));transition:transform .2s}
 .covers-fan a:first-child{margin-left:0}
 .covers-fan a:hover{transform:rotate(0) translateY(-10px);z-index:2}
-.covers-fan img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
+.covers-fan img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
 
 /* ссылки цветами площадок */
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
