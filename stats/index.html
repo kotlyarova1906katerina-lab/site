@@ -58,6 +58,10 @@ tr:last-child td{border-bottom:0}
 .sec-tables .tb{min-width:0;overflow-x:auto}
 .lead{font-size:15px;color:var(--frost);margin:0 0 14px}
 details{border-top:1px solid var(--line);padding:6px 0}
+.upd{font-size:13px;color:var(--mist);margin-top:6px;min-height:18px}
+.st-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.refresh{appearance:none;border:1px solid var(--line);background:transparent;color:var(--frost);font:500 14px var(--body);padding:8px 14px;border-radius:999px;cursor:pointer}
+.refresh:hover{background:var(--ink2)}
 details summary{cursor:pointer;color:var(--frost);font-size:15px;padding:6px 0}
 details summary span{color:var(--mist);font-size:13px;margin-left:6px}
 td .pct{color:var(--mist);font-size:12px;margin-left:6px}
@@ -68,8 +72,8 @@ td .pct{color:var(--mist);font-size:12px;margin-left:6px}
 <header class="top"><div class="wrap"><a class="brand" href="../">Екатерина Котлярова</a></div></header>
 <main><section><div class="wrap">
   <div class="st-head">
-    <div><div class="eyebrow">Только для автора</div><h1>Статистика сайта</h1></div>
-    <div class="range" id="range" hidden><button data-d="7">7 дней</button><button data-d="30" aria-pressed="true">30 дней</button><button data-d="90">90 дней</button></div>
+    <div><div class="eyebrow">Только для автора</div><h1>Статистика сайта</h1><div class="upd" id="upd" aria-live="polite"></div></div>
+    <div class="st-tools"><button class="refresh" id="refresh" hidden>Обновить</button><div class="range" id="range" hidden><button data-d="7">7 дней</button><button data-d="30" aria-pressed="true">30 дней</button><button data-d="90">90 дней</button></div></div>
   </div>
 
   <div class="login" id="login">
@@ -119,7 +123,7 @@ td .pct{color:var(--mist);font-size:12px;margin-left:6px}
     "knigi/ostrye-lezviya-lyubvi/": "Книга «Острые лезвия любви»", "knigi/zauchka-dlya-buntarya/": "Книга «Заучка для Бунтаря»",
     "knigi/zubrilka-dlya-chernogo/": "Книга «Зубрилка для Чёрного»", "knigi/zaberi-moyu-dushu/": "Книга «Забери мою душу»",
     "knigi/pisatelnica-dlya-belova/": "Книга «Писательница для Белова»", "knigi/ne-veryu-v-lyubov/": "Книга «(Не) верю. В любовь»",
-    "knigi/plen-moei-dushi/": "Книга «Плен моей души»" };
+    "knigi/plen-moei-dushi/": "Книга «Плен моей души»", "pochitay/": "Плейлист для чтения", "privacy/": "Политика конфиденциальности" };
   let days = 30, key = get("stats-key") || "";
 
   async function load() {
@@ -139,7 +143,11 @@ td .pct{color:var(--mist);font-size:12px;margin-left:6px}
     $("chartSub").textContent = `Разных людей в день за последние ${days} дней · всего просмотров страниц: ${fmt(j.views)}`;
     chart(j.days || []);
     table($("pages"), ["Страница", "Людей", "Просмотров"], (j.pages || []).map(p => [PAGE_NAMES[p.path] || p.path, p.visitors, p.views]));
-    table($("sources"), ["Источник", "Людей"], (j.sources || []).map(s => [s.src, s.visitors]));
+    const SRC = s => /^ig$|instagram/i.test(s) ? "Instagram" : /facebook|^fb$/i.test(s) ? "Facebook" : s;
+    const srcMap = new Map(); (j.sources || []).forEach(s => { const k = SRC(s.src); srcMap.set(k, (srcMap.get(k) || 0) + s.visitors); });
+    table($("sources"), ["Источник", "Людей"], [...srcMap.entries()].sort((a, b) => b[1] - a[1]));
+    $("refresh").hidden = false;
+    $("upd").textContent = "Обновлено в " + new Date().toLocaleTimeString("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit" }) + " по Москве";
   }
   function table(el, head, rows) {
     el.textContent = "";
@@ -287,16 +295,24 @@ td .pct{color:var(--mist);font-size:12px;margin-left:6px}
     renderActs();
   }
 
-  async function go() {
+  async function go(quiet) {
     $("err").textContent = "";
     try { show(await load()); put("stats-key", key); loadEvents(); }
-    catch (e) { $("board").classList.remove("dim"); $("err").textContent = e.message; $("login").hidden = false; $("board").hidden = true; }
+    catch (e) {
+      $("board").classList.remove("dim");
+      if (quiet && !/Пароль/.test(e.message)) { $("upd").textContent = "Не получилось обновить — нет связи. Попробую ещё раз."; return; }
+      $("err").textContent = e.message; $("login").hidden = false; $("board").hidden = true;
+    }
   }
+  const fresh = () => { if (key && !$("board").hidden && document.visibilityState === "visible") go(true); };
+  $("refresh").onclick = () => go(true);
+  document.addEventListener("visibilitychange", fresh);
+  setInterval(fresh, 120000);
   $("go").onclick = () => { key = $("key").value.trim(); go(); };
   $("key").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
   $("range").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; days = +b.dataset.d;
     $("range").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); go(); });
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!$("board").hidden) go(); }, 300); });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!$("board").hidden) go(true); }, 300); });
   if (key) go();
 })();
 </script>

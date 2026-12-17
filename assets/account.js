@@ -8,7 +8,7 @@
   const ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/assets\/account\.js.*$/, "");
   // счётчик посещений и действий: track("igra", "start", "Глава 3") можно звать сразу, события подождут загрузки visit.js
   window.track = window.track || function () { (window.__tq = window.__tq || []).push([].slice.call(arguments)); };
-  { const v = document.createElement("script"); v.src = ROOT + "assets/visit.js?v=20261015c"; v.defer = true; document.head.appendChild(v); }
+  { const v = document.createElement("script"); v.src = ROOT + "assets/visit.js?v=20261217a"; v.defer = true; document.head.appendChild(v); }
 
   let ls; try { ls = window.localStorage; ls.setItem("acct-probe", "1"); ls.removeItem("acct-probe"); } catch (e) { return; }
   const rawSet = Storage.prototype.setItem, rawDel = Storage.prototype.removeItem;

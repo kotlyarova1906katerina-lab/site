@@ -26,7 +26,7 @@
 
     // откуда пришли: метка ?utm_source=… в ссылке или сайт, с которого перешли
     const NAMES = [[/^vk$|(^|\.)(vk\.(com|ru|cc|me)|vkvideo\.ru)$/, "ВКонтакте"], [/tiktok/, "TikTok"], [/^tg$|(^|\.)(t\.me|telegram)/, "Telegram"],
-      [/instagram|(^|\.)l\.instagram/, "Instagram"], [/^max$|max\.ru$/, "MAX"], [/youtube|youtu\.be/, "YouTube"], [/yandex|ya\.ru|dzen/, "Яндекс"],
+      [/^ig$|instagram/, "Instagram"], [/^fb$|facebook/, "Facebook"], [/^max$|max\.ru$/, "MAX"], [/youtube|youtu\.be/, "YouTube"], [/yandex|ya\.ru|dzen/, "Яндекс"],
       [/google/, "Google"], [/litnet/, "Литнет"], [/claude\.ai/, "Ссылка из Claude"]];
     const tag = new URLSearchParams(location.search).get("utm_source");
     let src = "";
