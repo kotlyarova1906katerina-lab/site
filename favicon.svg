@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0d1219"/>
-  <path d="M32 30 L19 58 M32 30 L45 58" stroke="#8a99aa" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M14 58 H50" stroke="#8a99aa" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="32" cy="29" r="20" fill="none" stroke="#e0896a" stroke-width="3.4"/>
-  <g stroke="#b9d3e6" stroke-width="1.6">
-    <line x1="32" y1="29" x2="32" y2="9"/><line x1="32" y1="29" x2="49.3" y2="19"/><line x1="32" y1="29" x2="49.3" y2="39"/>
-    <line x1="32" y1="29" x2="32" y2="49"/><line x1="32" y1="29" x2="14.7" y2="39"/><line x1="32" y1="29" x2="14.7" y2="19"/>
-  </g>
-  <g fill="#e0896a">
-    <rect x="28.5" y="6" width="7" height="6" rx="2"/><rect x="45.8" y="16" width="7" height="6" rx="2"/><rect x="45.8" y="36" width="7" height="6" rx="2"/>
-    <rect x="28.5" y="46" width="7" height="6" rx="2"/><rect x="11.2" y="36" width="7" height="6" rx="2"/><rect x="11.2" y="16" width="7" height="6" rx="2"/>
-  </g>
-  <circle cx="32" cy="29" r="4" fill="#e8eef4"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e7bd"/><stop offset="1" stop-color="#d9a552"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0d1219"/><rect x="5.5" y="5.5" width="53" height="53" rx="10" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".75"/><g fill="url(#gold)" transform="translate(16.28 35.00) scale(0.022 -0.022)"><path d="M40 0V21L132 36V764L40 778V800H642V571H615L538 775H242V415H372L431 560H457V244H431L371 391H242V24H556L638 244H664V0Z"/><path transform="translate(641 0)" d="M499 109 475 278Q465 349 432.0 381.0Q399 413 326 413H242V36L334 21V0H40V21L132 36V764L40 778V800H334V778L242 764V437H347Q395 438 429.0 474.5Q463 511 478 572L509 698Q523 754 551.5 782.0Q580 810 620 810Q653 810 677.5 791.0Q702 772 702 741Q702 712 685.5 694.0Q669 676 642 676H622Q606 719 572 719Q539 719 531 685L500 559Q488 512 465.0 479.5Q442 447 412 433Q495 423 539.0 385.0Q583 347 593 282L616 131Q624 80 633.0 60.0Q642 40 659 36Q662 35 668 35Q698 35 731 69L748 51Q694 -10 621 -10Q565 -10 537.0 17.0Q509 44 499 109Z"/></g><g transform="translate(33 46.5) rotate(49) scale(.42) translate(-33 -31)"><path d="M54 6 C40 8 25 20 20 38 C19 42 19 44 20 47 C27 45 34 40 39 33 C47 24 52 15 54 6 Z" fill="url(#gold)"/><path d="M53 8 L16 50" stroke="#0d1219" stroke-width="2.38" stroke-linecap="round" opacity=".85"/><path d="M21 45 L12 55" stroke="#e8eef4" stroke-width="4.42" stroke-linecap="round"/></g><g fill="#e0896a"><circle cx="13.5" cy="46" r="1.2"/><circle cx="11" cy="49.5" r=".9"/></g></svg>
