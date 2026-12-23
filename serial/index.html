@@ -56,6 +56,14 @@
 .quiz-row[hidden]{display:none}
 .quiz-row .muted{font-size:14px}
 .know{font-size:14px;color:var(--mist)}.know b{color:var(--frost)}
+/* весь сезон одним видео */
+.film-wrap{scroll-margin-top:80px}
+.film{width:100%;aspect-ratio:16/9;background:var(--ink);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.film iframe{display:block;width:100%;height:100%;border:0}
+.film .poster img{object-fit:cover}
+.film .poster-play{left:91%;top:84%}
+.film-links{margin-top:14px}
+@media (max-width:760px){.film .poster-play{left:88%;top:80%;width:52px;height:52px}}
 .season+.season{margin-top:18px}
 .season-h{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}
 .season-h b{font:600 16px var(--body);color:var(--frost)}
@@ -97,17 +105,23 @@
         <filter id="emGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs></svg>
       <div id="seasons"></div>
+      <div class="btns" id="filmGoRow" style="margin-top:14px"><a class="btn btn-main" href="#film" id="filmGo">Весь 1 сезон одним видео</a></div>
       <p class="muted">Новые серии выходят по понедельникам и четвергам.</p>
       <div class="btns"><a class="btn btn-ghost" data-link="vkChannel" href="#" target="_blank" rel="noopener">Подписаться на канал</a><a class="btn btn-ghost" href="../test/">Кто ты из героев?</a></div>
     </div>
   </div>
+</div></section>
+<section class="film-wrap" id="film"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">Сериал целиком</div><h2 id="film-title"></h2><p class="muted" style="margin:0">Больше часа истории Ани и Артура — от первого дня в новой школе до финала сезона.</p></div>
+  <div class="film" id="filmBox"></div>
+  <div class="film-links"><a class="muted" id="film-vk" href="#" target="_blank" rel="noopener">Открыть в VK Видео</a></div>
 </div></section>
 </main>
 
 <footer><div class="wrap">© Екатерина Котлярова. Видео создано с помощью нейросетей по мотивам книги.</div></footer>
 
 <script src="../assets/site.js?v=20261025"></script>
-<script src="../data/episodes.js?v=20261214a"></script>
+<script src="../data/episodes.js?v=20261223"></script>
 <script src="../assets/gems.js?v=20261214a"></script>
 <script src="../data/quiz.js?v=20261214a"></script>
 <script src="../assets/quiz.js?v=20261214a"></script>
@@ -174,7 +188,17 @@ if (window.QUIZ) {
   QUIZ.onChange(n => { const a = seasonsBox.querySelector(`a.pup[data-k="${n}"]`); if (a) { const o = a.querySelector(".qok"); if (o) o.remove(); a.insertAdjacentHTML("beforeend", qmark({ s: 1, n })); } quizUi(ALL[find(cur())]); });
   QUIZ.onNext = k => { location.hash = k; setTimeout(() => QUIZ.open(k), 350); };
 }
-window.addEventListener("hashchange", () => { show(cur()); player.scrollIntoView({behavior:"smooth", block:"start"}); });
+/* весь сезон одним видео: обложка, по нажатию — плеер ВК */
+{ const F = SEASON_FILM, box = document.getElementById("filmBox");
+  document.getElementById("film-title").textContent = F.title;
+  document.getElementById("film-vk").href = "https://vkvideo.ru/video" + F.id;
+  box.innerHTML = `<button class="poster" aria-label="Смотреть: ${F.title}"><img src="../${F.cover}" alt="Аня и Артур: три кадра из 1 сезона" width="1280" height="720" loading="lazy"><span class="poster-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>`;
+  box.querySelector(".poster").onclick = () => { window.track && track("serial", "play", F.title);
+    box.innerHTML = `<iframe src="${vkEmbed("clip" + F.id)}&autoplay=1" title="${F.title}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock" allowfullscreen></iframe>`; };
+  seasonsBox.firstElementChild.append(document.getElementById("filmGoRow")); /* кнопка — сразу под сериями 1 сезона */
+  /* кнопка прокручивает к блоку, не сбивая выбранную серию в адресе */
+  document.getElementById("filmGo").onclick = ev => { ev.preventDefault(); document.getElementById("film").scrollIntoView({behavior:"smooth", block:"start"}); }; }
+window.addEventListener("hashchange", () => { if (location.hash === "#film") return; show(cur()); player.scrollIntoView({behavior:"smooth", block:"start"}); });
 document.getElementById("prev").onclick = () => { const i = find(cur()); if (i > 0) location.hash = ALL[i - 1].key; };
 document.getElementById("next").onclick = () => { const i = find(cur()); if (i < total - 1) location.hash = ALL[i + 1].key; };
 show(cur());
