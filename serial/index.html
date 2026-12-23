@@ -56,23 +56,7 @@
 .quiz-row[hidden]{display:none}
 .quiz-row .muted{font-size:14px}
 .know{font-size:14px;color:var(--mist)}.know b{color:var(--frost)}
-/* анонс 2 сезона: два тизера */
-#anons{scroll-margin-top:80px;background:radial-gradient(90% 70% at 70% 100%,rgba(255,110,30,.13),transparent 70%)}
-#anons .wrap{display:grid;grid-template-columns:1fr minmax(0,620px);gap:36px;align-items:center}
-#anons .sec-head{margin:0;gap:12px}
-#anons .eyebrow{color:var(--ember)}
-#anons p{margin:0}
-.tz-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-.tz{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
-.tz-box{width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--ink);border:1px solid rgba(255,140,60,.35)}
-.tz-box iframe{display:block;width:100%;height:100%;border:0}
-.tz-box .poster-play{left:16%;top:61%;width:56px;height:56px}
-.tz-box .poster-play svg{width:24px;height:24px}
-.tz figcaption{font:400 18px/1.35 var(--display);text-wrap:balance}
 .go-anons{display:inline-block;margin-top:10px;font:600 15px var(--body);color:#ffb27a;text-shadow:none}
-@media (max-width:860px){#anons .wrap{grid-template-columns:1fr;gap:22px}.tz-row{gap:12px}.tz figcaption{font-size:16px}
-  .tz-box .poster-play{width:44px;height:44px;left:18%}.tz-box .poster-play svg{width:19px;height:19px}
-  .tz.on{grid-column:1/-1;width:100%;max-width:380px;margin-inline:auto}}
 /* весь сезон одним видео */
 .film-wrap{scroll-margin-top:80px}
 .film{width:100%;aspect-ratio:16/9;background:var(--ink);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
@@ -128,11 +112,7 @@
     </div>
   </div>
 </div></section>
-<section id="anons" hidden><div class="wrap">
-  <div class="sec-head"><div class="eyebrow">Анонс</div><h2>2 сезон уже скоро</h2>
-    <p class="muted">Год назад Артур разбил Ане сердце и исчез. Теперь она выходит замуж за его брата. Но Артур вернулся, и отдавать её он не собирается.</p></div>
-  <div class="tz-row" id="tzRow"></div>
-</div></section>
+<section id="anons" hidden></section>
 <section class="film-wrap" id="film"><div class="wrap">
   <div class="sec-head"><div class="eyebrow">Сериал целиком</div><h2 id="film-title"></h2><p class="muted" style="margin:0">Больше часа истории Ани и Артура — от первого дня в новой школе до финала сезона.</p></div>
   <div class="film" id="filmBox"></div>
@@ -144,6 +124,7 @@
 
 <script src="../assets/site.js?v=20261025"></script>
 <script src="../data/episodes.js?v=20261223b"></script>
+<script src="../assets/teasers.js?v=20261223"></script>
 <script src="../assets/gems.js?v=20261214a"></script>
 <script src="../data/quiz.js?v=20261214a"></script>
 <script src="../assets/quiz.js?v=20261214a"></script>
@@ -210,16 +191,9 @@ if (window.QUIZ) {
   QUIZ.onChange(n => { const a = seasonsBox.querySelector(`a.pup[data-k="${n}"]`); if (a) { const o = a.querySelector(".qok"); if (o) o.remove(); a.insertAdjacentHTML("beforeend", qmark({ s: 1, n })); } quizUi(ALL[find(cur())]); });
   QUIZ.onNext = k => { location.hash = k; setTimeout(() => QUIZ.open(k), 350); };
 }
-/* анонс 2 сезона: обложки тизеров, по нажатию — плеер ВК; на телефоне включённый тизер раскрывается на всю ширину */
-if (window.TEASERS && TEASERS.length) {
-  const row = document.getElementById("tzRow"), sec = document.getElementById("anons"); sec.hidden = false;
-  row.innerHTML = TEASERS.map(t => `<figure class="tz"><div class="tz-box"><button class="poster" aria-label="Смотреть тизер: ${t.title}"><img src="../${t.cover}" alt="${t.alt}" width="720" height="1280" loading="lazy"><span class="poster-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span></button></div><figcaption>${t.title}</figcaption></figure>`).join("");
-  row.querySelectorAll(".poster").forEach((b, i) => b.onclick = () => { const t = TEASERS[i], f = b.closest(".tz"); f.classList.add("on");
-    window.track && track("serial", "play", "Анонс 2 сезона: " + t.title);
-    f.querySelector(".tz-box").innerHTML = `<iframe src="${vkEmbed(t.clip)}&autoplay=1" title="${t.title}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock" allowfullscreen></iframe>`; });
-  const go = document.querySelector(".go-anons"); if (go) go.onclick = ev => { ev.preventDefault(); sec.scrollIntoView({behavior:"smooth", block:"start"}); };
-  if (location.hash === "#anons") sec.scrollIntoView();
-}
+/* анонс 2 сезона — общий с главной блок, assets/teasers.js */
+renderTeasers(document.getElementById("anons"), "../");
+{ const go = document.querySelector(".go-anons"); if (go) go.onclick = ev => { ev.preventDefault(); document.getElementById("anons").scrollIntoView({behavior:"smooth", block:"start"}); }; }
 /* весь сезон одним видео: обложка, по нажатию — плеер ВК */
 { const F = SEASON_FILM, box = document.getElementById("filmBox");
   document.getElementById("film-title").textContent = F.title;

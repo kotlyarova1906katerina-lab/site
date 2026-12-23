@@ -47,6 +47,8 @@
   <div class="burn-photo"><img src="assets/kiss.webp" alt="Аня и Артур целуются, края картинки тлеют" width="960" height="1200"></div>
 </div></section>
 
+<section id="anons" hidden></section>
+
 <section id="predict-day"><div class="wrap"><div id="predict"></div></div></section>
 
 <section id="read"><div class="wrap">
@@ -100,12 +102,15 @@
 <footer><div class="wrap">© Екатерина Котлярова. Сериал создан с помощью нейросетей по мотивам книги. · <a href="privacy/">Политика конфиденциальности</a></div></footer>
 
 <script src="assets/site.js?v=20261213c"></script>
+<script src="data/episodes.js?v=20261223b"></script>
+<script src="assets/teasers.js?v=20261223"></script>
 <script src="data/predictions.js?v=20261213a"></script>
 <script src="assets/predict.js?v=20261213a"></script>
 <script src="assets/burn.js?v=20261213c" defer></script>
 <script src="assets/ash.js?v=20261213i" defer></script>
 <script>
 document.querySelectorAll("[data-link]").forEach(a => a.href = SITE[a.dataset.link]);
+renderTeasers(document.getElementById("anons"));
 
 </script>
 </body>
