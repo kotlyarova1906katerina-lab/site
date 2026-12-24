@@ -119,7 +119,7 @@ td .pct{color:var(--mist);font-size:12px;margin-left:6px}
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const fmt = n => Number(n || 0).toLocaleString("ru-RU");
   const PAGE_NAMES = { "/": "Главная", "serial/": "Сериал", "music/": "Песни ArXo", "igra/": "Игра", "raskraska/": "Раскраска",
-    "testy/": "Тесты", "slova/": "Слова из слова", "frazy/": "Чья это фраза?", "pary/": "Найди пару", "lovi/": "Поймай сердечки", "sliyanie/": "Уютная зима", "igry/": "Игры", "test/": "Тест по «Осколкам»", "sovmestimost/": "Тест: Артур или Антон", "knigi/": "Мои книги", "privacy/": "Политика конфиденциальности",
+    "testy/": "Тесты", "slova/": "Слова из слова", "frazy/": "Чья это фраза?", "pary/": "Найди пару", "lovi/": "Поймай сердечки", "sliyanie/": "Уютная зима", "basya/": "Бася", "slovo/": "Слово дня", "igry/": "Игры", "test/": "Тест по «Осколкам»", "sovmestimost/": "Тест: Артур или Антон", "knigi/": "Мои книги", "privacy/": "Политика конфиденциальности",
     "knigi/ostrye-lezviya-lyubvi/": "Книга «Острые лезвия любви»", "knigi/zauchka-dlya-buntarya/": "Книга «Заучка для Бунтаря»",
     "knigi/zubrilka-dlya-chernogo/": "Книга «Зубрилка для Чёрного»", "knigi/zaberi-moyu-dushu/": "Книга «Забери мою душу»",
     "knigi/pisatelnica-dlya-belova/": "Книга «Писательница для Белова»", "knigi/ne-veryu-v-lyubov/": "Книга «(Не) верю. В любовь»",
@@ -211,6 +211,14 @@ td .pct{color:var(--mist);font-size:12px;margin-left:6px}
       { title: "Пройденные уровни", cols: [["level", "Прошли"], ["hint", "Брали подсказку"]], order: "num" },
       { title: "Заходы за бонусом", cols: [["bonus", "Людей"]], order: "num" } ],
       lead: ev => `Начали играть: ${fmt(sumP(ev, "slova", "start"))}` },
+    { id: "slovo", title: "Слово дня", tables: [
+      { title: "Слова по дням", cols: [["start", "Начали"], ["win", "Угадали"], ["lose", "Не угадали"], ["share", "Поделились"]], pct: ["win", "start"], order: "num" },
+      { title: "За сколько попыток", cols: [["tries", "Людей"]] } ],
+      lead: ev => `Угадали слово: ${fmt(sumP(ev, "slovo", "win"))} · не угадали: ${fmt(sumP(ev, "slovo", "lose"))}` },
+    { id: "basya", title: "Бася", tables: [
+      { title: "Что делали", cols: [["feed", "Кормили"], ["play", "Играли"], ["walk", "Гуляли"]], order: "num" },
+      { title: "Дни полной заботы", cols: [["care", "Людей"]], order: "num" } ],
+      lead: ev => `Познакомились с Басей: ${fmt(sumP(ev, "basya", "start"))}` },
     { id: "merge", title: "Уютная зима", tables: [
       { title: "Открытые главы", cols: [["chapter", "Людей"]], order: "num" },
       { title: "Выполнено заказов", cols: [["order", "Людей"]], order: "num" },

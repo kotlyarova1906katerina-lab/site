@@ -42,6 +42,10 @@ a.game:hover{border-color:var(--gold);transform:translateY(-2px)}
 .game .mtiles{position:absolute;left:14px;right:14px;top:42%;transform:translateY(-50%);z-index:1;display:flex;justify-content:center;gap:6px}
 .game .mtiles i{width:min(58px,17%);aspect-ratio:1;border-radius:12px;background:rgba(13,18,25,.72);border:1px solid rgba(233,194,122,.45);display:grid;place-items:center}
 .game .mtiles svg{width:86%;height:86%}
+.game .wgrid{position:absolute;inset:0;z-index:1;display:grid;place-content:center;gap:5px;background:radial-gradient(70% 80% at 50% 30%,rgba(233,194,122,.18),rgba(13,18,25,0) 70%),#121924}
+.game .wgrid div{display:flex;gap:5px}
+.game .wgrid b{width:30px;height:30px;border-radius:6px;background:#3a434f;display:grid;place-items:center;font:700 16px var(--body);color:#fff;text-transform:uppercase}
+.game .wgrid b.g{background:#4e9a66}.game .wgrid b.y{background:#c49a3f}.game .wgrid b.e{background:transparent;border:2px solid #303a47}
 .game .badge{position:absolute;top:12px;right:12px;z-index:2;background:rgba(13,18,25,.8)}
 </style>
 <script src="../assets/account.js?v=20261217a"></script>
@@ -59,6 +63,24 @@ a.game:hover{border-color:var(--gold);transform:translateY(-2px)}
   <div class="sec-head"><div class="eyebrow">По книге и сериалу «Осколки первой любви»</div><h2>Игры</h2>
     <p class="muted" style="margin:0">Играй прямо на сайте, с телефона или компьютера. Кристаллы 💎 общие для всех игр: подарок каждый день, награды за быстрые уровни и верные ответы. Прогресс сохраняется, а если войти в аккаунт, он не потеряется и на другом устройстве.</p></div>
   <div class="games">
+    <a class="game" href="../basya/">
+      <div class="pic" style="background:url(../igra/img/v2/bg_park.webp) center 78%/cover"><img src="../basya/img/happy.webp" alt="Щенок Бася виляет хвостом" loading="lazy" style="object-fit:contain;object-position:50% 100%;height:86%;position:absolute;bottom:4%;left:0"><div class="quote">Бася ждёт тебя</div></div>
+      <div class="body">
+        <span class="badge">Новое</span>
+        <h2>Бася</h2>
+        <p>Позаботься о Басе — щенке, которого Артур спас из-под колёс. Корми, играй и гуляй с ней: она живёт в реальном времени, ночью спит и скучает, если долго не заходить. За заботу каждый день — кристаллы и новые уровни дружбы.</p>
+        <span class="go">Играть →</span>
+      </div>
+    </a>
+    <a class="game" href="../slovo/">
+      <div class="pic"><div class="wgrid" aria-hidden="true"><div><b class="n">в</b><b class="n">е</b><b class="n">с</b><b class="n">н</b><b class="g">а</b></div><div><b class="y">т</b><b class="g">о</b><b class="g">ч</b><b class="n">к</b><b class="g">а</b></div><div><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></div></div><div class="quote">Одно слово в день</div></div>
+      <div class="body">
+        <span class="badge">Новое</span>
+        <h2>Слово дня</h2>
+        <p>Угадай слово из книги за шесть попыток: зелёная клетка — буква на месте, жёлтая — есть в слове. Слово одно на всех и меняется каждый день, а после разгадки — цитата из «Осколков» с этим словом. Делись результатом с друзьями.</p>
+        <span class="go">Играть →</span>
+      </div>
+    </a>
     <a class="game" href="../sliyanie/">
       <div class="pic"><img src="../sliyanie/img/zima/tea.webp" alt="" loading="lazy"><div class="mtiles" id="mergeTiles"></div><div class="quote">Уютная зима</div></div>
       <div class="body">

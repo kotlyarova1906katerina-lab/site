@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta property="og:image" content="https://kotlyarova1906katerina-lab.github.io/site/assets/share.jpg?v=20261217">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://kotlyarova1906katerina-lab.github.io/site/basya/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Сайт автора Екатерины Котляровой">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="icon" href="../favicon.svg?v=20261217" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-32.png?v=20261217" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png?v=20261217">
+<title>Бася — щенок из «Осколков первой любви»</title>
+<meta name="description" content="Позаботься о Басе — щенке, которого Артур спас в «Осколках первой любви»: корми, играй, гуляй с ней каждый день и получай кристаллы.">
+<meta property="og:title" content="Бася — щенок из «Осколков первой любви»">
+<meta property="og:description" content="Корми, играй и гуляй с Басей каждый день. Она скучает, если долго не заходить.">
+
+<link rel="stylesheet" href="../assets/style.css?v=20261217a">
+<style>
+[hidden]{display:none!important}
+body{background:var(--night)}
+.bs-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bs-bg img{width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(.45) saturate(1.1);transform:scale(1.1)}
+
+.bs{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.bs-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bs-title{font:400 clamp(26px,5vw,34px)/1.05 var(--display)}
+.bs-title small{display:block;font:500 12px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mist);margin-bottom:4px}
+#gems{flex:none;white-space:nowrap}
+.bs-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* сцена: комната или парк, Бася внизу */
+.bs-stage{position:relative;width:min(100%,calc(52vh * 9 / 13));aspect-ratio:9/13;margin:0 auto;border-radius:24px;overflow:hidden;border:1px solid rgba(233,194,122,.35);box-shadow:0 18px 50px rgba(0,0,0,.45);background:#151d27;user-select:none;-webkit-user-select:none}
+@media (min-width:860px){.bs-stage{width:min(100%,calc((100vh - 190px) * 9 / 13))}}
+.bs-stage .room,.bs-stage .park{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s}
+.bs-stage .room{object-position:50% 78%}
+.bs-stage .park{object-position:50% 85%;opacity:0}
+.bs-stage.out .park{opacity:1}
+.bs-stage.out .room{opacity:0}
+.bs-stage .dark{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,38,.62),rgba(8,12,38,.38));opacity:0;transition:opacity 1s;pointer-events:none}
+.bs-stage.night .dark{opacity:1}
+.bs-moon{position:absolute;top:12px;left:12px;z-index:3;display:none;align-items:center;gap:6px;font:600 12px var(--body);color:#dfe6f3;background:rgba(10,16,40,.7);border:1px solid rgba(200,215,255,.25);border-radius:999px;padding:5px 10px}
+.bs-moon svg{width:14px;height:14px}
+.bs-stage.night .bs-moon{display:inline-flex}
+
+.bs-bubble{position:absolute;left:50%;top:48px;z-index:3;transform:translateX(-50%);width:max-content;max-width:86%;background:rgba(251,250,247,.95);color:#10202c;font:500 15px/1.35 var(--body);text-align:center;padding:10px 14px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.bs-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.bs-bubble.pop{animation:bpop .35s}
+@keyframes bpop{0%{transform:translateX(-50%) scale(.92);opacity:.4}100%{transform:translateX(-50%) scale(1);opacity:1}}
+
+.bs-dog{position:absolute;left:50%;bottom:4%;width:64%;transform:translateX(-50%);z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bs-dog::before{content:"";position:absolute;left:16%;right:16%;bottom:2%;height:9%;background:radial-gradient(closest-side,rgba(0,0,0,.38),rgba(0,0,0,0));z-index:-1}
+.bs-dog .body{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+.bs-dog img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.bs-dog.sleep .body{animation-duration:5s}
+@keyframes breathe{50%{transform:scaleY(1.018) scaleX(.992)}}
+.bs-dog.hop .body{animation:hop .8s ease-in-out 3}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-13%) rotate(-4deg)}55%{transform:translateY(0) scaleY(.94)}}
+.bs-dog.trot{animation:trot 5.2s ease-in-out}
+.bs-dog.trot .body{animation:bob .45s ease-in-out infinite}
+@keyframes trot{0%{transform:translateX(-50%)}25%{transform:translateX(-82%)}50%{transform:translateX(-50%)}75%{transform:translateX(-18%)}100%{transform:translateX(-50%)}}
+@keyframes bob{50%{transform:translateY(-3%)}}
+.bs-dog.munch .body{animation:munch .5s ease-in-out infinite}
+@keyframes munch{50%{transform:translateY(2%) scaleY(.98)}}
+
+.bs-heart{position:absolute;z-index:4;color:#ff7aa0;font-size:26px;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.3);animation:heart 1.4s ease-out forwards}
+@keyframes heart{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),-120px) scale(1.15);opacity:0}}
+
+/* панель */
+.bs-panel{display:flex;flex-direction:column;gap:14px}
+.bs-meters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:rgba(21,29,39,.82);border:1px solid var(--line);border-radius:16px;padding:10px 12px;backdrop-filter:blur(6px)}
+.bs-m{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 6px;font:500 13px var(--body);min-width:0}
+.bs-m svg{width:18px;height:18px;color:var(--c)}
+.bs-m .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bs-m .bar{grid-column:1/-1;height:9px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bs-m .bar i{display:block;height:100%;width:50%;border-radius:inherit;background:var(--c);transition:width .6s}
+.bs-m .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mist);font-size:12px}
+@media (max-width:440px){.bs-m .v{display:none}.bs-m{font-size:12.5px}}
+.bs-m.low .bar i{background:var(--ember,#e8794a);animation:lowp 1.2s ease-in-out infinite}
+.bs-m.low .v{color:var(--ember,#e8794a)}
+@keyframes lowp{50%{opacity:.55}}
+
+.bs-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bs-act{appearance:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 9px;border-radius:16px;border:1px solid rgba(233,194,122,.35);background:linear-gradient(180deg,#232d3a,#18202b);color:var(--frost);font:600 15px var(--body);transition:transform .1s,border-color .15s,opacity .15s}
+.bs-act svg{width:26px;height:26px;color:var(--gold)}
+.bs-act:hover{border-color:var(--gold)}
+.bs-act:active{transform:translateY(2px)}
+.bs-act:disabled{opacity:.45;cursor:default;transform:none}
+.bs-act small{font:400 12px var(--body);color:var(--mist)}
+
+.bs-care{background:rgba(21,29,39,.82);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(6px)}
+.bs-care h3{margin:0;font:600 15px var(--body);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bs-care h3 span{font:500 13px var(--body);color:var(--gold)}
+.bs-checks{display:flex;gap:6px;flex-wrap:wrap}
+.bs-checks span{font:500 13px var(--body);padding:5px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mist)}
+.bs-checks span.on{border-color:rgba(111,207,142,.6);color:var(--green);background:rgba(111,207,142,.1)}
+.bs-friend{display:flex;flex-direction:column;gap:6px;font:500 14px var(--body)}
+.bs-friend .row{display:flex;justify-content:space-between;gap:8px}
+.bs-friend .row b{color:var(--gold);font-weight:600}
+.bs-friend .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bs-friend .bar i{display:block;height:100%;background:linear-gradient(90deg,#f08aa8,var(--gold));border-radius:inherit;transition:width .6s}
+.bs-friend small{color:var(--mist);font-size:12px}
+.bs-note{font-size:13px;color:var(--mist);margin:0}
+
+.bs-modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(5,8,12,.7);backdrop-filter:blur(4px)}
+.bs-box{width:min(420px,100%);background:linear-gradient(165deg,#1f2733,#151d27);border:1px solid rgba(233,194,122,.4);border-radius:22px;padding:22px 22px 24px;text-align:center;display:flex;flex-direction:column;gap:12px;animation:bpop2 .4s}
+.bs-box img{width:62%;margin:0 auto;display:block}
+.bs-box h2{font-size:26px;margin:0}
+.bs-box p{margin:0;color:var(--mist);line-height:1.45}
+.bs-box .big{font:700 36px var(--body);color:var(--gold)}
+.bs-box .btn{align-self:center}
+@keyframes bpop2{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (min-width:860px){.bs{grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"t t" "s m" "s a" "s p";grid-template-rows:auto auto auto 1fr;gap:16px 28px;align-items:start;padding-top:28px}
+  .bs-top{grid-area:t}.bs-left{display:contents}.bs-meters{grid-area:m}.bs-acts{grid-area:a}.bs-panel{grid-area:p}.bs-stage{grid-area:s}}
+@media (prefers-reduced-motion:reduce){.bs-dog .body,.bs-dog.hop .body,.bs-dog.trot,.bs-dog.trot .body,.bs-dog.munch .body,.bs-m.low .bar i,.bs-box,.bs-bubble.pop{animation:none}}
+</style>
+<script src="../assets/account.js?v=20261217a"></script>
+<link rel="manifest" href="../manifest.webmanifest?v=20261217">
+<meta name="theme-color" content="#0d1219">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><small>Сайт автора</small> Екатерины Котляровой</a>
+  <nav class="nav"><a href="../"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span class="lbl">Главная</span></a><a href="../knigi/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span class="lbl">Книги</span></a><a href="../serial/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg><span class="lbl">Сериал</span></a><a href="../testy/"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.3 1.3L7 5.5M3.5 12l1.3 1.3L7 11M3.5 17.5l1.3 1.3L7 16.5"/></svg><span class="lbl">Тесты</span></a><a href="../igry/" aria-current="page"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.8" cy="13.8" r="1" fill="currentColor"/></svg><span class="lbl">Игры</span></a></nav>
+</div></header>
+
+<div class="bs-bg" aria-hidden="true"><img src="../igra/img/v2/bg_room.webp" alt=""></div>
+
+<main class="bs">
+  <div class="bs-top">
+    <div class="bs-title"><small>Щенок из «Осколков первой любви»</small>Бася</div>
+    <button id="gems" type="button" title="Кристаллы — общие для всех игр">💎 0</button>
+  </div>
+
+  <div class="bs-left">
+    <div class="bs-meters">
+      <div class="bs-m" id="mFood" style="--c:var(--gold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 9c.5-1.5 1.5-1.5 2-3M13 9c.5-1.5 1.5-1.5 2-3"/></svg><span class="lb">Сытость</span><span class="v">0</span><div class="bar"><i></i></div></div>
+      <div class="bs-m" id="mJoy" style="--c:#f08aa8"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg><span class="lb">Радость</span><span class="v">0</span><div class="bar"><i></i></div></div>
+      <div class="bs-m" id="mWalk" style="--c:var(--green)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="4.2" ry="3.6"/><ellipse cx="6" cy="10.5" rx="1.9" ry="2.4"/><ellipse cx="18" cy="10.5" rx="1.9" ry="2.4"/><ellipse cx="9.3" cy="6.5" rx="1.8" ry="2.3"/><ellipse cx="14.7" cy="6.5" rx="1.8" ry="2.3"/></svg><span class="lb">Прогулка</span><span class="v">0</span><div class="bar"><i></i></div></div>
+    </div>
+
+    <div class="bs-stage" id="stage">
+      <img class="room" src="../igra/img/v2/bg_room.webp" alt="">
+      <img class="park" src="../igra/img/v2/bg_park.webp" alt="">
+      <div class="dark"></div>
+      <div class="bs-moon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Ночь · Бася спит до 07:00</div>
+      <div class="bs-bubble" id="say" aria-live="polite">Бася виляет хвостом.</div>
+      <div class="bs-dog" id="dog" role="button" tabindex="0" aria-label="Погладить Басю"><div class="body"><img id="dogImg" src="img/happy.webp" alt="Бася" width="512" height="432"></div></div>
+    </div>
+
+    <div class="bs-acts">
+      <button class="bs-act" id="aFeed" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h18a9 7 0 0 1-18 0z"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="12.5" cy="9" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10.3" r="1.3" fill="currentColor"/></svg>Покормить</button>
+      <button class="bs-act" id="aPlay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M5 9.5c4 1.5 10 1.5 14 0M5 14.5c4-1.5 10-1.5 14 0"/></svg>Поиграть</button>
+      <button class="bs-act" id="aWalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20c2-6 5-9 9-11"/><circle cx="16.5" cy="7.5" r="3"/><path d="M14 20h6"/></svg>Погулять</button>
+    </div>
+
+  </div>
+
+  <div class="bs-panel">
+    <div class="bs-care">
+      <h3>Забота дня <span id="careGift">+3 💎 за все три</span></h3>
+      <div class="bs-checks" id="checks"><span data-k="fed">Покормить</span><span data-k="played">Поиграть</span><span data-k="walked">Погулять</span></div>
+      <div class="bs-friend">
+        <div class="row"><span>Дружба с Басей</span><b id="lvl">Знакомство</b></div>
+        <div class="bar"><i id="lvlBar" style="width:0"></i></div>
+        <small id="lvlNote">Дни заботы: 0</small>
+      </div>
+    </div>
+
+    <p class="bs-note">Бася живёт в реальном времени: за день проголодается и заскучает, ночью спит. Она не болеет и не убегает, только очень скучает, если долго не заходить. Погладь её — нажми на Басю. Кристаллы 💎 общие для всех игр сайта.</p>
+  </div>
+</main>
+
+<div class="bs-modal" id="modal" hidden><div class="bs-box" id="box" role="dialog" aria-modal="true"></div></div>
+
+<script src="../assets/gems.js?v=20261214a"></script>
+<script>
+(function () {
+  const KEY = 'oskolki-basya', H = 36e5, MIN = 6e4;
+  const $ = id => document.getElementById(id);
+  const RATE = { food: 8, joy: 5, walk: 4 };           // сколько уходит за час (ночью вдвое меньше)
+  const mskHour = t => new Date(t + 3 * H).getUTCHours();
+  const isNight = (t = Date.now()) => { const h = mskHour(t); return h >= 23 || h < 7; };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const cl = v => Math.max(0, Math.min(100, v));
+
+  const LINES = {
+    happy: ['Бася виляет хвостом так, что её саму заносит.', 'Бася довольна жизнью и тобой.', 'Бася следит за тобой глазами-бусинками.', 'Бася улыбается — по-собачьи, во всю пасть.', 'Бася приносит тебе тапок. Это подарок.'],
+    sleep: ['Бася спит и дёргает лапой — наверное, снится прогулка.', 'Бася сопит, уткнувшись носом в хвост.', 'Бася спит. Тише… Только погладить можно.'],
+    eat: ['Ням! Бася хрустит кормом так, что слышно в коридоре.', 'Бася ест и виляет хвостом одновременно.', 'Бася вылизывает миску до блеска.'],
+    play: ['Бася гоняет мячик по комнате и приносит его тебе.', 'Мячик закатился под кровать — Бася достала!', 'Бася подкидывает мячик носом. Ещё!'],
+    pet: ['Бася подставляет ухо — чеши ещё.', 'Бася жмурится от удовольствия.', 'Бася облизывает тебе руку.', 'Бася переворачивается на спину: чеши пузо!'],
+    walk: ['Бася чихает на одуванчики и делает вид, что так и было.', 'Голуби! Бася бросается к ним… и садится, когда они взлетают.', 'Бася нашла палку больше себя и гордо тащит её домой.', 'В парке Артур! Бася узнаёт его издалека и тянет поводок к нему.', 'Бася нюхает каждую травинку, будто читает новости двора.', 'Лужа! Бася проверяет её лапой и обходит стороной.', 'Соседская кошка на скамейке. Бася делает вид, что её не заметила.', 'Бася приносит тебе шишку. Это подарок.']
+  };
+  const LV = [[0, 'Знакомство'], [3, 'Подружились'], [7, 'Лучшие друзья'], [14, 'Неразлучные']];
+
+  let S = null;
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  const first = !(S && S.v === 1);
+  if (first) S = { v: 1, food: 70, joy: 75, walk: 55, t: Date.now(), seen: 0, days: 0, careDay: '', today: { d: '', fed: 0, played: 0, walked: 0 }, plays: [], pets: [] };
+  const save = () => { S.seen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  function decay(now = Date.now()) {
+    let t = Math.max(S.t || now, now - 14 * 24 * H);
+    while (t < now) {
+      const step = Math.min(10 * MIN, now - t), f = (isNight(t) ? 0.5 : 1) * step / H;
+      for (const k in RATE) S[k] = cl(S[k] - RATE[k] * f);
+      t += step;
+    }
+    S.t = now;
+  }
+  function today() {
+    const d = GEMS.mskDay();
+    if (!S.today || S.today.d !== d) S.today = { d, fed: 0, played: 0, walked: 0 };
+    return S.today;
+  }
+
+  const stage = $('stage'), dog = $('dog'), img = $('dogImg'), bubble = $('say');
+  ['happy', 'sad', 'eat', 'sleep', 'play', 'walk'].forEach(p => { const i = new Image(); i.src = 'img/' + p + '.webp'; });
+  let busy = false, pose = '', line = '';
+  function setPose(p) { if (p !== pose) { pose = p; img.src = 'img/' + p + '.webp'; } dog.classList.toggle('sleep', p === 'sleep'); }
+  function say(t) { if (t === line) return; line = t; bubble.textContent = t; bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop'); }
+
+  function idle() {
+    if (isNight()) return ['sleep', LINES.sleep];
+    if (S.food < 30) return ['sad', ['Бася смотрит на пустую миску и тихонько скулит.']];
+    if (S.walk < 40) return ['walk', ['Бася принесла поводок и смотрит на дверь.']];
+    if (S.joy < 30) return ['sad', ['Басе скучно. Поиграй с ней!']];
+    if (S.joy < 55) return ['play', ['Бася катает мячик лапой — зовёт играть.']];
+    return ['happy', LINES.happy];
+  }
+  let idleKey = '';
+  function showIdle(force) {
+    const [p, lines] = idle(), k = p + lines[0];
+    if (force || k !== idleKey) { idleKey = k; setPose(p); say(pick(lines)); }
+  }
+
+  function meter(id, v) {
+    const el = $(id); el.querySelector('i').style.width = Math.round(v) + '%';
+    el.querySelector('.v').textContent = Math.round(v); el.classList.toggle('low', v < 30);
+  }
+  function render() {
+    meter('mFood', S.food); meter('mJoy', S.joy); meter('mWalk', S.walk);
+    stage.classList.toggle('night', isNight());
+    const td = today();
+    document.querySelectorAll('#checks span').forEach(s => s.classList.toggle('on', !!td[s.dataset.k]));
+    $('careGift').textContent = S.careDay === td.d ? 'выполнено · +3 💎 получено' : '+3 💎 за все три';
+    let i = 0; while (i + 1 < LV.length && S.days >= LV[i + 1][0]) i++;
+    $('lvl').textContent = LV[i][1];
+    const next = LV[i + 1];
+    $('lvlBar').style.width = (next ? (S.days - LV[i][0]) / (next[0] - LV[i][0]) * 100 : 100) + '%';
+    $('lvlNote').textContent = 'Дни заботы: ' + S.days + (next ? ` · до «${next[1]}» ещё ${next[0] - S.days} ${plural(next[0] - S.days, 'день', 'дня', 'дней')}` : ' · вы неразлучны');
+    ['aFeed', 'aPlay', 'aWalk'].forEach(b => $(b).disabled = busy);
+  }
+  const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
+
+  function modal(html, onClose) {
+    $('box').innerHTML = html + '<button class="btn btn-main" type="button" id="mOk">Хорошо</button>';
+    $('modal').hidden = false; const b = $('mOk'); b.focus();
+    const close = () => { $('modal').hidden = true; onClose && onClose(); };
+    b.onclick = close; $('modal').onclick = e => { if (e.target === $('modal')) close(); };
+  }
+  function hearts(n) {
+    for (let k = 0; k < n; k++) setTimeout(() => {
+      const h = document.createElement('span'); h.className = 'bs-heart'; h.textContent = '♥';
+      h.style.left = (40 + Math.random() * 20) + '%'; h.style.top = (64 + Math.random() * 8) + '%';
+      h.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+      stage.appendChild(h); setTimeout(() => h.remove(), 1500);
+    }, k * 220);
+  }
+  const later = (ms, f) => setTimeout(f, ms);
+
+  function finish(kind) {
+    save(); busy = false; dog.className = 'bs-dog'; render();
+    window.track && track('basya', kind, 'Дни заботы: ' + S.days);
+    const td = today();
+    if (td.fed && td.played && td.walked && S.careDay !== td.d) {
+      S.careDay = td.d; S.days++; save(); GEMS.add(3, 'Забота о Басе'); render();
+      window.track && track('basya', 'care', 'День ' + S.days);
+      later(900, () => modal(`<img src="img/happy.webp" alt=""><h2>Забота дня</h2><div class="big">+3 💎</div><p>Бася сыта, наигралась и нагулялась. Дней заботы: ${S.days}. Приходи завтра — она будет ждать.</p>`));
+    }
+    later(2200, () => { if (!busy) showIdle(true); });
+  }
+  function start() { decay(); busy = true; render(); }
+
+  $('aFeed').onclick = () => {
+    if (busy) return; decay();
+    if (S.food > 90) { setPose(isNight() ? 'sleep' : 'happy'); say('Бася сыта и отворачивается от миски.'); return; }
+    const sleepy = isNight(); start();
+    setPose('eat'); dog.classList.add('munch'); say((sleepy ? 'Бася сонно шлёпает к миске… ' : '') + pick(LINES.eat));
+    later(2600, () => { S.food = cl(S.food + 40); S.joy = cl(S.joy + 3); today().fed = 1; setPose('happy'); finish('feed'); });
+  };
+  $('aPlay').onclick = () => {
+    if (busy) return; decay(); const now = Date.now();
+    S.plays = (S.plays || []).filter(t => now - t < 20 * MIN);
+    if (S.plays.length >= 3) { setPose('sad'); say('Бася запыхалась и легла отдохнуть. Поиграйте чуть позже.'); later(2500, () => { if (!busy) showIdle(true); }); return; }
+    const sleepy = isNight(); start();
+    setPose('play'); dog.classList.add('hop'); say((sleepy ? 'Бася зевает, но мячик важнее сна! ' : '') + pick(LINES.play)); hearts(3);
+    later(2500, () => { S.joy = cl(S.joy + 12); S.food = cl(S.food - 3); S.plays.push(now); today().played = 1; setPose('happy'); finish('play'); });
+  };
+  $('aWalk').onclick = () => {
+    if (busy) return; decay();
+    if (S.walk > 85) { say('Вы недавно гуляли. Бася хочет полежать дома.'); return; }
+    start();
+    stage.classList.add('out'); setPose('walk'); say(isNight() ? 'Поздняя прогулка! Бася тянет поводок к двери.' : 'Гулять! Бася тянет поводок к двери.');
+    later(900, () => dog.classList.add('trot'));
+    later(2700, () => say(pick(LINES.walk)));
+    later(6300, () => { stage.classList.remove('out'); dog.classList.remove('trot'); });
+    later(7200, () => { S.walk = 100; S.joy = cl(S.joy + 10); S.food = cl(S.food - 10); today().walked = 1; setPose('happy'); say('Нагулялись! Бася довольно отряхивается.'); finish('walk'); });
+  };
+  function pet() {
+    hearts(2); if (busy) return;
+    decay(); const now = Date.now();
+    S.pets = (S.pets || []).filter(t => now - t < 10 * MIN);
+    if (S.pets.length < 6) { S.joy = cl(S.joy + 2); S.pets.push(now); }
+    save(); render();
+    if (isNight()) { say('Бася вздыхает во сне и улыбается.'); return; }
+    setPose('happy'); say(pick(LINES.pet)); idleKey = '';
+    clearTimeout(pet.t); pet.t = later(2600, () => { if (!busy) showIdle(true); });
+  }
+  dog.addEventListener('click', pet);
+  dog.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet(); } });
+
+  // запуск
+  const away = S.seen ? Date.now() - S.seen : 0;
+  decay(); today(); render(); showIdle(true);
+  GEMS.chip($('gems'), 'За полную заботу о Басе за день — +3 💎.');
+  GEMS.onChange(render);
+  setInterval(() => { if (busy) return; decay(); render(); showIdle(false); save(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!busy) { decay(); save(); } } else if (!busy) { decay(); render(); showIdle(false); } });
+
+  if (first) {
+    window.track && track('basya', 'start', 'Первый визит');
+    modal(`<img src="img/happy.webp" alt=""><h2>Знакомься: Бася</h2><p>Это щенок, которого Артур спас из-под колёс в «Осколках первой любви». Теперь Бася живёт у тебя.</p><p>Корми её, играй и гуляй с ней каждый день. За полную заботу дня — +3 💎. Бася не болеет и не убегает, только скучает, если долго не заходить.</p>`, () => { save(); GEMS.offerDaily(); });
+  } else if (away > 24 * H) {
+    setPose('sad');
+    const d = Math.floor(away / (24 * H));
+    modal(`<img src="img/sad.webp" alt=""><h2>Бася скучала!</h2><p>Тебя не было ${d} ${plural(d, 'день', 'дня', 'дней')}. Бася ждала у двери, а теперь виляет хвостом так, что её заносит.</p>`, () => { S.joy = cl(S.joy + 5); save(); render(); showIdle(true); hearts(4); GEMS.offerDaily(); });
+  } else { save(); GEMS.offerDaily(); }
+})();
+</script>
+</body>
+</html>
