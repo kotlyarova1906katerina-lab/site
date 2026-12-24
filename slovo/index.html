@@ -55,6 +55,9 @@ body{background:radial-gradient(70% 45% at 50% 0%,rgba(233,194,122,.13),rgba(13,
 .sd-kb div{display:flex;gap:4px;justify-content:center}
 .sd-kb button{appearance:none;flex:1 1 0;min-width:0;max-width:44px;height:54px;border:0;border-radius:8px;background:#56606e;color:#fff;font:600 clamp(14px,4vw,18px) var(--body);text-transform:uppercase;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sd-kb button:active{filter:brightness(1.2)}
+.sd-kb.done{margin-top:0}
+.sd-kb.done button{cursor:default}
+.sd-kb.done button:active{filter:none}
 .sd-kb button.wide{max-width:64px;flex:1.5 1 0;font-size:12px;text-transform:none}
 .sd-kb button svg{width:22px;height:22px}
 .sd-kb button.g{background:#4e9a66}.sd-kb button.y{background:#c49a3f}.sd-kb button.n{background:#2b323c;color:#8892a0}
@@ -238,7 +241,7 @@ body{background:radial-gradient(70% 45% at 50% 0%,rgba(233,194,122,.13),rgba(13,
   let timer = 0;
   function showEnd(fresh) {
     const win = S.done === 1, got = win ? (S.guesses.length <= 3 ? 3 : 2) : 0;
-    $('end').hidden = false; $('kb').hidden = true;
+    $('end').hidden = false; $('kb').classList.add('done');   // клавиатура с цветными буквами остаётся на экране
     $('end').innerHTML = `<div>${win ? 'Загаданное слово' : 'Было загадано слово'}</div><div class="w">${ANS}</div>
       <blockquote>«${quoteHtml()}»</blockquote><div class="src">«Осколки первой любви», Екатерина Котлярова</div>
       ${win ? `<div>За победу ${fresh ? 'начислено' : 'получено'}: <b style="color:var(--gold)">+${got} 💎</b>${got === 3 ? ' (угадано за 3 попытки или быстрее)' : ''}</div>` : ''}
