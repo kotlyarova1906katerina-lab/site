@@ -117,8 +117,8 @@ extra = {w for w in nouns_file if freq(w) >= 1.5 or w in allc}
 dic = (base | extra) - BAN - NOT_WORD
 
 def fits(small, big):
-    b = collections.Counter(big)
-    return all(b[c] >= n for c, n in collections.Counter(small).items())
+    """каждую букву длинного слова можно брать сколько угодно раз (с 25.12.2026, по просьбе автора: так слов больше)"""
+    return set(small) <= set(big)
 
 def score(w):
     """чем выше, тем раньше слово откроет подсказка: известные и книжные — первыми, редкие и спорные — в конце"""
@@ -129,6 +129,7 @@ def score(w):
         if not is_lemma_noun(w): s -= 2
     return s
 
+keep = {}
 # эти годятся как найденные слова, но не как слово уровня
 NOT_LEVEL = set("постель беременность анестезия реанимация сотрясение ругательство".split())
 
@@ -140,6 +141,7 @@ if os.path.exists(out_path) and not new_levels:
 if old:
     # уровни и их порядок не трогаем: прогресс игроков хранится по номеру уровня; k оставляем, чтобы не менялась цель уровня
     levels = [(L["w"], L["k"]) for L in old]
+    keep = {L["w"]: set(L["s"]) for L in old}   # слова, которые уже засчитывались, остаются, чтобы найденное у игроков не пропало
 else:
     levels = []
     for w in osk:
@@ -152,7 +154,7 @@ else:
     levels.sort(key=lambda x: (len(x[0]) + (2 if x[1] < 15 else 0), -x[1]))
 out = []
 for w, k in levels:
-    subs = sorted((s for s in dic if s != w and fits(s, w)), key=lambda s: (-score(s), s))
+    subs = sorted({s for s in dic if s != w and fits(s, w)} | (keep.get(w, set()) if old else set()), key=lambda s: (-score(s), s))
     out.append({"w": w, "s": subs, "k": k})
 with open(out_path, "w", encoding="utf-8") as f:
     f.write("/* Сгенерировано tools/slova_build.py — руками не править.\n   w — слово уровня из «Осколков», s — слова, которые из него собираются (самые известные первыми), k — сколько из них известных (от него зависит цель уровня). */\n")

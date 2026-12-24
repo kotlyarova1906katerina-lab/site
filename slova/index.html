@@ -60,7 +60,6 @@ body{background:var(--night)}
 .sl-tiles button{appearance:none;border:0;cursor:pointer;flex:0 1 64px;min-width:0;aspect-ratio:.9;max-height:76px;border-radius:clamp(8px,2vw,14px);background:#fbfaf7;color:#10202c;
   font:700 clamp(20px,5.6vw,38px) var(--body);text-transform:uppercase;box-shadow:0 clamp(4px,1vw,7px) 0 #b9c0c8;transition:transform .1s,opacity .15s}
 .sl-tiles button:active{transform:translateY(3px);box-shadow:0 3px 0 #b9c0c8}
-.sl-tiles button.used{opacity:.25;transform:translateY(4px);box-shadow:none;cursor:default}
 .sl-count{text-align:center;font:700 22px var(--body);font-variant-numeric:tabular-nums}
 .sl-count small{display:block;font:400 13px var(--body);color:var(--mist)}
 
@@ -103,20 +102,20 @@ body{background:var(--night)}
 
   <div class="sl-count" id="count">0/5<small>найди слова, чтобы пройти уровень</small></div>
   <div class="sl-entry" id="entry" aria-live="polite"></div>
-  <div class="sl-msg" id="msg">Нажимай на буквы и собирай слова</div>
+  <div class="sl-msg" id="msg">Собирай слова — буквы можно брать по нескольку раз</div>
   <div class="sl-tiles" id="tiles"></div>
   <div class="sl-acts">
     <button class="btn btn-ghost" id="del" type="button">Стереть</button>
     <button class="btn btn-ok" id="ok" type="button">Готово</button>
     <button class="btn btn-hint" id="hint" type="button"><span id="hintL">Слово · 3 💎</span></button>
   </div>
-  <p class="sl-note">Слова уровней взяты из книги «Осколки первой любви». Засчитываются существительные в начальной форме: «кот», а не «коты». Подсказки — за кристаллы 💎: они общие для всех игр и копятся в «Найди пару».</p>
+  <p class="sl-note">Слова уровней взяты из книги «Осколки первой любви». Каждую букву можно брать сколько угодно раз: из «тропинки» соберётся и «папа». Засчитываются существительные в начальной форме: «кот», а не «коты». Подсказки — за кристаллы 💎: они общие для всех игр и копятся в «Найди пару».</p>
 </main>
 
 <div class="sl-modal" id="modal" hidden><div class="sl-box" id="box" role="dialog" aria-modal="true"></div></div>
 
 <script src="../assets/gems.js?v=20261214a"></script>
-<script src="words.js?v=20261213a"></script>
+<script src="words.js?v=20261225a"></script>
 <script>
 (function () {
   const LV = window.SLOVA, KEY = "oskolki-slova", HINT = 3;
@@ -135,14 +134,14 @@ body{background:var(--night)}
   /* сколько слов нужно для уровня: 5 на первом, дальше больше, но не больше половины возможных */
   const goal = i => Math.max(4, Math.min(5 + Math.floor(i / 3), 15, Math.ceil(LV[i].k * .6)));
 
-  let L, letters, used, pick;
+  let L, letters, pick;
   function setLevel(i) {
     st.lvl = Math.min(i, LV.length - 1); save();
-    L = LV[st.lvl]; letters = [...L.w]; used = letters.map(() => false); pick = [];
+    L = LV[st.lvl]; letters = [...L.w]; pick = [];
     $("lvl").innerHTML = `<small>Слова из слова</small>Уровень <b>${st.lvl + 1}</b>`;
     $("tiles").innerHTML = letters.map((c, k) => `<button type="button" data-k="${k}" aria-label="Буква ${c.toUpperCase()}">${c}</button>`).join("");
     $("tiles").querySelectorAll("button").forEach(b => b.onclick = () => tap(+b.dataset.k));
-    renderFound(); renderEntry(); say("Нажимай на буквы и собирай слова");
+    renderFound(); renderEntry(); say("Собирай слова — буквы можно брать по нескольку раз");
   }
   const foundList = () => st.found[st.lvl] || (st.found[st.lvl] = []);
   function renderFound(fresh) {
@@ -158,12 +157,13 @@ body{background:var(--night)}
   function renderEntry(cls) {
     $("entry").className = "sl-entry" + (cls ? " " + cls : "");
     $("entry").innerHTML = pick.map(k => `<span class="c">${letters[k]}</span>`).join("");
-    $("tiles").querySelectorAll("button").forEach((b, k) => { b.classList.toggle("used", used[k]); b.disabled = used[k]; });
   }
   const say = t => $("msg").textContent = t;
-  function tap(k) { if (used[k]) return; used[k] = true; pick.push(k); renderEntry(); }
-  function back() { const k = pick.pop(); if (k != null) used[k] = false; renderEntry(); }
-  function clear() { pick = []; used = used.map(() => false); }
+  /* буквы не бледнеют: каждую можно брать сколько угодно раз, так слов больше (просьба автора, 25.12.2026) */
+  const MAXLEN = 14;
+  function tap(k) { if (pick.length >= MAXLEN) return; pick.push(k); renderEntry(); }
+  function back() { pick.pop(); renderEntry(); }
+  function clear() { pick = []; }
 
   function submit() {
     const w = pick.map(k => letters[k]).join("");
@@ -210,7 +210,7 @@ body{background:var(--night)}
     if (e.key === "Backspace") { e.preventDefault(); back(); return; }
     if (e.key === "Escape") { clear(); renderEntry(); return; }
     const c = norm(e.key); if (c.length !== 1) return;
-    const k = letters.findIndex((x, i) => x === c && !used[i]);
+    const k = letters.indexOf(c);
     if (k >= 0) tap(k);
   });
 
