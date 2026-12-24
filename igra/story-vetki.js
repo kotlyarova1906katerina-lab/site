@@ -4659,10 +4659,10 @@ Object.assign(G.backgrounds, {
 });
 Object.assign(G.cgs, {
   balloons: { src: "img/v2/cg_balloons.webp", ready: false, ch: 10, title: "Чтобы ты всегда был моим" },
-  mirror:   { src: "img/v2/cg_mirror.webp",   ready: false, ch: 10, title: "Красивая. Как и всегда" },
+  promMirror: { src: "img/v2/cg_promMirror.webp", ready: false, ch: 10, title: "Красивая. Как и всегда" },
   train:    { src: "img/v2/cg_train.webp",    ready: false, ch: 10, title: "Один поезд" },
   vetnight: { src: "img/v2/cg_vetnight.webp", ready: false, ch: 10, title: "Ночь в клинике" },
-  rinkcg:   { src: "img/v2/cg_rink.webp",     ready: false, ch: 10, title: "Каток в Новой Голландии" }
+  rinkcg:   { src: "img/v2/cg_rinkcg.webp",   ready: false, ch: 10, title: "Каток в Новой Голландии" }
 });
 G.people.amama = { name: "Мама Артура" };
 G.people.maksim = { name: "Максим" };
@@ -4827,7 +4827,7 @@ c10a_shawl: [
 ],
 c10a_mirror: [
   { show: "artur" },
-  { cg: "mirror" },
+  { cg: "promMirror" },
   { n: "В зеркале я вижу Артура. В тёмном пиджаке, со слегка ослабленным галстуком, он выглядит потрясающе." },
   { s: "anya", e: "shy", x: "Не подглядывай." },
   { s: "artur", x: "Я и не подглядываю. А смотрю открыто." },
